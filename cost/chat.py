@@ -83,7 +83,7 @@ TERMS = (
 PHRASES = (
     "帮我看看|帮我查一下|帮忙|给我|看一下|查一下|告诉我|请问|我想知道|想了解|能否|可以|"
     "如果|切换到|改成|换成|换到|换为|切到|改为|改用|换用|使用|用|查询|比较|对比|显示|查看|看看|只看|仅看|"
-    "为什么|怎么回事|怎么了|怎么|什么|原因|人工归因|归因|解释|分析|拆解|核查|核实|已有|证据|依据|建议|复核|状态|结论|详情|贡献|一下|分别|"
+    "列出|清单|为什么|怎么回事|怎么了|怎么|什么|原因|人工归因|归因|解释|分析|拆解|核查|核实|已有|证据|依据|建议|复核|状态|结论|详情|贡献|一下|分别|"
     "涨幅|增幅|涨得|涨了|下降|减少|增加|上涨|上升|增长|降低|下降|跌幅|下跌|"
     "同比|环比|相比|排名|排行|排序|排第|排在|前几|前三|第一|top[13]?|最高|最低|波动|变化|"
     "最多|最大|最少|最小|哪一个|哪几个|哪些|哪个|有多少|是多少|多少钱|几个人|多少|怎样|如何|"
@@ -186,6 +186,10 @@ def parse(rows, question, context):
         text = re.sub("重置(?:筛选|条件)?|清空筛选|全部范围|全局", " ", text)
     text, named = extract_names(text, q, options)
     changed |= named
+    # Keep a project reference separate from metric parsing. A month change can
+    # safely follow one project while a bare "last month?" repeats the ranking.
+    text = re.sub(r"(?:这个?|那个?|该|首位)项目|该项", "它", text)
+    refers = "它" in text
     if re.search("同比|季度|全年|累计|年末|平均每月|年度", text):
         raise Clarify("问答按单个自然月计算，支持相邻月份环比。全年数据可在预算页查看。")
     dates = list(MONTH.finditer(text))
@@ -241,7 +245,13 @@ def parse(rows, question, context):
     )
     alerts = bool(re.search("异常|rca|归因|风险|预警|复核|核实", text))
     missing = bool(re.search("缺|未到|没到", re.sub("(?:预算|滚测|预测|计划)缺口", "", text)))
-    ranking = bool(
+    # A list requests every matching overrun, regardless of word order.
+    listing = bool(
+        re.search(r"哪些项目|哪几个项目|项目(?:都)?(?:有|是)?哪(?:些|几个)|列出.*项目|项目清单", text)
+        and re.search(r"超(?:了|出)?(?:预算|计划|预测|滚测)|超支|超额", text)
+        and not re.search(r"最高|最低|最多|最大|最少|最小|前三|top", text)
+    )
+    ranking = listing or bool(
         re.search(
             "排名|排行|排序|最高|最低|最多|最大|最少|最小|前几|前三|top|哪个项目|哪一个项目|哪些项目|第一",
             text,
@@ -280,11 +290,14 @@ def parse(rows, question, context):
             "未识别完整的项目、范围或指标，暂不扩大查询范围。请使用看板里的完整名称和单个月份。"
         )
     prior_rank = context.get("intent") == "ranking"
-    if why and not ranking and prior_rank and not named and not changed:
+    if prior_rank and not ranking and (refers or (why and not changed)) and not reset and not named:
         winner = context.get("winner")
-        if not isinstance(winner, str) or not winner:
-            raise Clarify("没有唯一的首位项目。请指定项目再问原因。")
+        if (not winner or winner not in options["project"] or context.get("multiple")
+                or not any(r["project"] == winner for r in analytics.select(rows, scope(rows, context)))):
+            raise Clarify("无法确定指的是哪个项目。请写明项目名，或选择全部项目。")
         q["project"] = winner
+    elif refers and not q["project"]:
+        raise Clarify("无法确定指的是哪个项目。请写明项目名，或选择全部项目。")
     if missing:
         intent = "missing"
     elif alerts and why:
@@ -315,7 +328,11 @@ def parse(rows, question, context):
             intent = context["intent"]
             if context.get("rank") in RANKS:
                 sort = context["rank"]
-    return {**q, "metric": metric, "intent": intent, "rank": sort}
+            listing = bool(context.get("listing"))
+    parsed = {**q, "metric": metric, "intent": intent, "rank": sort}
+    if listing and intent == "ranking":
+        parsed["listing"] = True
+    return parsed
 
 
 def price(cents, signed=False):
@@ -472,7 +489,9 @@ def rank_projects(result, ctx):
         text += f" · {len(tied)} 项并列首位"
     if ctx["project"]:
         text += " · 限当前项目"
-    for i, (n, name) in enumerate(items[:3], 1):
+    if ctx.get("listing") and len(items) > 1:
+        ctx["multiple"] = True
+    for i, (n, name) in enumerate(items if ctx.get("listing") else items[:3], 1):
         amount = (
             f"{100 * n:+.1f} 个百分点" if metric == "execution" and delta else fmt(metric, n, delta)
         )
@@ -609,6 +628,9 @@ def answer(rows, question, context, reviews):
         ):
             if context.get(key) in valid:
                 prior[key] = context[key]
+        for key in ("listing", "multiple"):
+            if context.get(key) is True:
+                prior[key] = True
         prior.setdefault("metric", "total")
         return dict(
             text=str(err),
@@ -641,7 +663,10 @@ def answer(rows, question, context, reviews):
         suggestions = ["为什么？", "有哪些缺口？", "上月呢？"]
     elif intent == "ranking":
         text = rank_projects(result, ctx)
-        suggestions = ["为什么？", "上月呢？", "有哪些异常？"]
+        if ctx.get("winner") and not ctx.get("multiple"):
+            suggestions = ["为什么？", "它的 CPH 呢？", "全部项目的 CPH 呢？"]
+        else:
+            suggestions = ["全部项目的 CPH 呢？", "上月呢？", "有哪些异常？"]
     elif intent == "why":
         text = explain(result, metric, reviews)
         suggestions = ["上月呢？", "只看机器呢？", "有哪些缺口？"]

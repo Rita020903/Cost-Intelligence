@@ -208,6 +208,21 @@ function replyHtml(text) {
     return h(line);
   }).join("\n");
 }
+function chatScope(q) {
+  const projectNames = [["", "全部项目"], ...D.options.project.map(p => [p, p])];
+  const months = [...new Set([...D.options.month, q.month])].sort().reverse();
+  const unique = q.intent === "ranking" && !q.multiple && q.winner;
+  return `<details class="chat-scope">
+    <summary><small>当前范围　${shortScope(q)}</small><span>调整范围</span></summary>
+    <form id="chatScopeForm">
+      <label>月份<select name="month">${opts(Object.fromEntries(months.map(m=>[m,m])),q.month)}</select></label>
+      <label>项目<select name="project">${opts(Object.fromEntries(projectNames),q.project,!D.demo)}</select></label>
+      <label>对比版本<select name="plan">${opts(D.plans,q.plan)}</select></label>
+      <button class="small">按此范围开新对话</button>
+    </form>
+  </details>${unique ? `<small class="referent">“它”指首位项目 · ${ledgerText(q.winner)}</small>` : ""}`;
+}
+
 function paintChat() {
   const { turns, context } = chatState;
   const last = turns.at(-1)?.reply;
@@ -225,7 +240,7 @@ function paintChat() {
     "问成本",
     "本机规则问答　 /　 V" + D.version,
     `<div id="turns" aria-live="polite">${history || `<div class="intro">${icon("chat")}<h2>从当前看板开始提问</h2><p>问金额、比较计划或找出异常项目。先问排名，再问“为什么？”，会沿用第一名的项目。可随时查阅引用的底表。</p></div>`}</div>
- <div class="compose"><small>当前范围　${shortScope(last?.context || context)}</small>
+ <div class="compose">${chatScope(last?.context || context)}
  <div class="row suggestions">${suggestions.map((s) => btn("suggest", h(s), s, "small")).join("")}</div>
  <form id="askForm"><input name="question" placeholder="输入问题，按回车发送" aria-label="成本问题" required maxlength="1000" autocomplete="off"><button class="primary" aria-label="发送问题">${icon("send")}</button></form>
  <small>仅查本机账本 · 回答保留提问当时的复核状态</small></div>`,
@@ -251,6 +266,9 @@ async function ask(question) {
     state.thread = thread;
     state.turn = turn;
     state.turns.push({ question, reply });
+    window.dispatchEvent(new CustomEvent("cost-question", { detail: {
+      ranked: reply.context.intent === "ranking", clarification: reply.clarification,
+    } }));
     cache(thread);
     if (conversation.open) paintChat();
   } finally {
@@ -355,6 +373,11 @@ async function submit(form) {
     await ask(payload.question);
     form.reset();
     return;
+  }
+  if (form.id === "chatScopeForm") {
+    const prior = chatState.turns.at(-1)?.reply.context || chatState.context;
+    const scope = Object.fromEntries(Object.keys(D.q).map(k => [k, prior[k] || ""]));
+    return showChat(true, { ...scope, ...payload });
   }
   if (form.id === "askForm") return ask(payload.question);
   if (form.id === "reviewForm") {

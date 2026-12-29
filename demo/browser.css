@@ -330,3 +330,16 @@ dialog::backdrop { background: #051e1866 }
   .slices small { display: block }
   .slices > div { font-size: 12px; padding: 7px 0 }
 }
+
+#demo-tour .tour-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 5px; gap: 12px;
+}
+#demo-tour ol { padding-bottom: 5px }
+#demo-tour li::before { content: attr(data-step) }
+#demo-tour .tour-controls button:last-child { display: none }
+@media (max-width:760px) {
+  #demo-tour:not(.all-steps) li:not(.current-step) { display: none }
+  #demo-tour .tour-controls { padding: 0 12px 2px }
+  #demo-tour .tour-controls button:last-child { display: block; font-size: 12px }
+}

@@ -40,6 +40,8 @@ VOCABULARY = {
     "总账": "ledger", "账单偏差": "invoice variance", "账单": "invoices|invoice|bills|bill",
     "有效产出": "valid output|output", "hc": "headcount", "aht": "average handling time",
     "排名": "rank|ranking|rankings|top three|top 3|top", "哪个": "which",
+    "哪些项目": "which projects|what projects|list projects|list the projects|show projects|show the projects",
+    "它的": "its|it|that project|this project|the top project",
     "项目": "project|projects", "供应商": "vendor|vendors", "语种": "language|languages",
     "全部": "all", "负责人": "owner|owners", "业务线": "business line|business lines",
     "涨幅": "percentage increase|growth rate", "跌幅": "percentage decrease",
@@ -49,7 +51,7 @@ VOCABULARY = {
     "最少": "least|lowest|smallest|minimum",
     "比": "versus|vs|compared to|compared with|compare|against",
     "和": "and",
-    "": "what|s|is|was|were|are|do|does|did|about|how|much|many|any|there|my|we|our|it|"
+    "": "what|s|is|was|were|are|do|does|did|about|how|much|many|any|there|my|we|our|"
     "show|list|give|me|tell|please|had|has|have|the|an|a|of|for|from|in|by|on|only|just|"
     "to|with|using|use|switch|i|can|you|change|changed|more|details|this",
 }

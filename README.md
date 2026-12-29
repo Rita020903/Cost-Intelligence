@@ -8,6 +8,8 @@
 
 Under **Investigate the gap**, choose **Which project is most over budget?** Then ask “Why?” in the same conversation and open **View source rows**. Change the forecast version to recalculate the bridge.
 
+**Test the follow-up.** Ask “Which project is most over budget?” then “What’s its CPH?” Seabreeze costs $2,400 per FTE-month, compared with $1,996 across all projects. The earlier version returned the portfolio value unless the reader asked “Why?” first. The chat now displays its reference, asks for a project when the reference is ambiguous and lets you edit the scope. [Run the regression cases](tests/test_scope.py).
+
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Run locally to keep ledgers, investigation notes and conversations across sessions.
 
 [CSV schema](docs/data.md) · [Conversation examples](docs/chat.md) · [Local API](docs/api.md)

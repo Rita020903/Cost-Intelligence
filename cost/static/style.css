@@ -1297,3 +1297,22 @@ article.reconcile { padding: 0; overflow: hidden }
   .waterfall, .ledger-ask { padding: 15px 12px }
   #startQuery input { font-size: 16px }
 }
+
+/* Keep the question scope visible while making any scope change explicit. */
+.chat-scope { border: 0; margin: 0; padding: 0 }
+.chat-scope summary {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; font-size: 13px; padding: 0; background: none; cursor: pointer;
+}
+.chat-scope summary span { color: var(--fg); flex-shrink: 0; text-decoration: underline; text-underline-offset: 3px }
+.chat-scope summary::-webkit-details-marker { display: none }
+#chatScopeForm { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0 }
+#chatScopeForm label { display: grid; gap: 3px; min-width: 0 }
+#chatScopeForm select { width: 100%; min-width: 0 }
+#chatScopeForm button { grid-column: 1/-1; justify-self: end; white-space: normal }
+.compose .referent { display: block; color: var(--fg); margin-top: 4px }
+@media(max-width: 640px) {
+  #chatScopeForm { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  #chatScopeForm label:last-of-type { grid-column: 1/-1 }
+  .compose { max-height: 55dvh; overflow-y: auto }
+}

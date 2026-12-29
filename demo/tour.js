@@ -15,7 +15,7 @@
         ],
         [
           "Follow the evidence",
-          "The other projects offset $6,700. Ask “Why?” in the same chat. Check Seabreeze via View source rows."
+          "Ask “What’s its CPH?” and verify $2,400 per FTE-month. Select View source rows to check Seabreeze."
         ]
       ],
       "locate": "Locate the question"
@@ -33,7 +33,7 @@
         ],
         [
           "带着上下文核查",
-          "其余项目合计抵消 6,700 美元。接着追问“为什么？”，点「查底表」核对海风字幕的账目。"
+          "追问“它的 CPH 呢？”，核对每人月 2,400 美元。点「查底表」查看海风字幕的账目。"
         ]
       ],
       "locate": "定位提问入口"
@@ -56,8 +56,31 @@
   }
   const locate = document.createElement("button");
   locate.type = "button";
-  steps.firstElementChild.append(locate);
-  tour.append(summary, steps);
+  const switcher = document.createElement("div");
+  const more = document.createElement("button");
+  let active = 0;
+  let expanded = false;
+  more.type = "button";
+  switcher.className = "tour-controls";
+  switcher.append(locate, more);
+  tour.append(summary, steps, switcher);
+  function paintStep() {
+    const en = window.Lang?.en !== false;
+    Array.from(steps.children).forEach((li, i) => {
+      li.classList.toggle("current-step", i === active);
+      li.dataset.step = String(i + 1).padStart(2, "0");
+    });
+    tour.classList.toggle("all-steps", expanded);
+    more.setAttribute("aria-expanded", String(expanded));
+    more.textContent = expanded ? (en ? "Current step" : "只看当前步骤") : (en ? "All steps" : "查看全部步骤");
+  }
+  more.addEventListener("click", () => { expanded = !expanded; paintStep(); });
+  window.addEventListener("cost-question", e => {
+    if (tour.open && !e.detail.clarification) {
+      active = e.detail.ranked ? 2 : Math.max(active, 1);
+      paintStep();
+    }
+  });
   document.querySelector("main").prepend(tour);
 
   function translate() {
@@ -71,6 +94,7 @@
       item.children[1].textContent = instruction;
     });
     locate.textContent = content.locate + " ↓";
+    paintStep();
   }
   window.addEventListener("langchange", translate);
   translate();
@@ -78,6 +102,8 @@
   locate.addEventListener("click", () => {
     const target = document.querySelector(".lead-query") || document.querySelector("#heading [data-act=\"chat\"]");
     if (!target) return;
+    active = Math.max(1, active);
+    paintStep();
     target.classList.add("demo-spotlight");
     target.addEventListener("blur", () => target.classList.remove("demo-spotlight"), { once: true });
     target.focus({ preventScroll: true });

@@ -86,11 +86,13 @@ const proj = (p) => btn("detail", ledgerText(p.name), p.row.id, "link project");
 const shortScope = (q) =>
   [
     q.month,
+    q.project ? "" : "全部项目",
     ...Object.keys(labels)
       .map((k) => q[k])
       .filter(Boolean),
     planName(q.plan),
   ]
+    .filter(Boolean)
     .map(h)
     .join(" · ");
 const status = (s) =>
