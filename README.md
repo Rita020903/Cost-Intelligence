@@ -8,21 +8,23 @@
 
 [CSV schema](docs/data.md) · [Conversation examples](docs/chat.md) · [Local API](docs/api.md)
 
-## My role
+## Internship work and reconciliation results
 
-I was the sole developer of the cost dashboard from v0 through v2 during my internship. I built the bilingual dashboard, budget monitoring, anomaly investigation tools and conversational follow-ups. I connected the dashboard to upstream data and checked that totals still reconciled when a reviewer drilled down to a single project.
+I independently developed v0 through v2 of a bilingual cost dashboard covering **20 projects**. A missing invoice could make a project appear to be under budget. I flagged forecast entries awaiting actuals so reviewers could check for a late bill before reporting savings. Follow-up questions kept the project and month in scope so a reviewer could trace a variance back to the underlying entries.
 
-The hardest part was deciding how far the product could go in answering “Why?” An invoice can establish what was charged. Explaining why it changed can take a timesheet, an approved rate and a human review.
+In a later reconciliation, I checked the breakdown against **35 independent control totals**. After splitting the entries, I verified that **costs and headcount matched the original totals in every month reviewed**. Reviewers could drill into the allocations knowing that the split preserved both monthly totals.
 
 ## How the dashboard evolved
 
 I started with filters and breakdowns for labor and machine costs. Next I added investigation rules and made missing evidence visible. Later I separated staffing measures and comparison periods so reviewers could tell a forecast overrun from an increase since last month.
 
+## Public demo with simulated data
+
 I rebuilt those decisions here with a fictional ledger and a local question parser. The dashboard and follow-up answers use [the same calculations](cost/analytics.py).
 
 | Question | What changed in the public version | How to check it |
 | --- | --- | --- |
-| Where is the overrun? | I added project-level comparisons alongside the total. Offsetting savings can hide a large overrun. | Open **Budget** in October. Positive variances total $18,500. Savings of $10,200 bring the net to $8,300. |
+| Where is the overrun? | I added project-level comparisons alongside the total. Underspending elsewhere can hide a large overrun. | Open **Budget** in October. Positive variances total $18,500. Projects below forecast offset $10,200, bringing the net to $8,300. |
 | What evidence would explain it? | I separated the arithmetic from the operational notes. A rush order gives a reviewer a lead. Confirming the cause requires evidence. | In **Investigations**, open Seabreeze Subtitles and check what is still unverified. |
 | Which comparison are we making? | I separated actuals against forecast from changes since last month, and in-house headcount from outsourced full-time equivalents (FTE). | Follow the questions below. Switch to November to see how a missing bill affects totals. |
 
