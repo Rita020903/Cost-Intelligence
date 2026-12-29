@@ -1,6 +1,6 @@
 # Cost Intelligence
 
-**[Live demo](https://rita020903.github.io/Cost-Intelligence/?lang=en)** · [60-second tour](https://rita020903.github.io/Cost-Intelligence/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/AI-QA-Lab/portfolio/) · [Download source](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
+**[Live demo](https://rita020903.github.io/Cost-Intelligence/?lang=en)** · [60-second tour](https://rita020903.github.io/Cost-Intelligence/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
 
 **One project ran $15,000 over forecast. Why was the whole month only $8,300 over?** In this fictional ledger, a budget owner can trace the difference to individual projects, question a proposed cause and check the original entries.
 

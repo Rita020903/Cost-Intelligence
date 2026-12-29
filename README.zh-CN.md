@@ -1,6 +1,6 @@
 # Cost Intelligence
 
-**[在线体验](https://rita020903.github.io/Cost-Intelligence/?lang=zh)** · [一分钟导览](https://rita020903.github.io/Cost-Intelligence/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/AI-QA-Lab/portfolio/?lang=zh) · [下载源码](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
+**[在线体验](https://rita020903.github.io/Cost-Intelligence/?lang=zh)** · [一分钟导览](https://rita020903.github.io/Cost-Intelligence/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/Rita020903/?lang=zh) · [下载源码](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
 
 **一个项目比预测多花了 15,000 美元，整月为什么只超了 8,300 美元？** 在这份虚构账本里，预算负责人能把差额追到单个项目，核查业务解释，再回到底表逐条验证。
 
