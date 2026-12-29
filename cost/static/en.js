@@ -1,6 +1,13 @@
 "use strict";
 window.PortfolioEnglish = {
   labels: {
+    "实际或计划不完整，暂不拆解偏差。": "Complete actuals and a plan are needed to reconcile this month.",
+    "净偏差": "Net variance",
+    "偏差拆解": "Variance breakdown",
+    "预算明细": "Budget details",
+    "追查这笔偏差": "Investigate the gap",
+    "从本月账目提问…": "Ask about this month…",
+    "沿用当前筛选，可追问原因、查看底表。": "Ask why or open the source rows. Filters carry over.",
     "成本分析": "Cost analysis",
     "主导航": "Navigation",
     "正在读取本机账本…": "Loading local ledger…",

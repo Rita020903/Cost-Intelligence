@@ -254,12 +254,57 @@ function signals(items, compact = false) {
         .join("")
     : empty("当前条件下没有命中的信号。");
 }
+// Amounts are integer cents. Scale the three bars to the same cumulative range.
+function varianceDesk() {
+  const { bridge: m, current: c, prior, comparable, projects } = D;
+  const mom = comparable ? div(diff(c.total, prior.total), prior.total) : null;
+  const total = (name, amount, sub) => `<div><span>${name}</span><strong>${amount}</strong><small>${sub}</small></div>`;
+  const totals = `<div class="ledger-totals">
+    ${total(c.missing ? "已知成本小计" : "当月总成本", usd(c.known), mom == null ? "环比不可用" : "较上月　" + pct(mom, true))}
+    ${total(planName(c.plan), usd(c.budget), "年初预算　" + usd(c.base))}
+    ${total("较计划偏差", delta(c.gap), "偏差率　" + pct(div(c.gap, c.budget), true))}
+    ${total("年初预算执行率", pct(c.execution), "当月实际 ÷ 当月年初预算")}
+  </div>`;
+  const breakdown = () => {
+    if (!m) return empty("实际或计划不完整，暂不拆解偏差。");
+    const leader = projects.find(p => p.name === m.largest);
+    const rows = [];
+    if (projects.length === 1) {
+      rows.push([proj(leader), 0, m.net]);
+    } else if (m.leader > 0) {
+      rows.push([proj(leader), 0, m.leader], [btn("go", "其余项目合计", "projects", "link"), m.leader, m.net]);
+    } else {
+      rows.push([btn("go", "全部项目", "projects", "link"), 0, m.net]);
+    }
+    if (rows.length > 1) rows.push(["净偏差", 0, m.net]);
+    const values = rows.flatMap(([,start,end]) => [start,end]);
+    const min = Math.min(...values), range = Math.max(1, Math.max(...values) - min);
+    const x = value => ((value - min) / range * 100) + "%";
+    return `<div class="variance-steps">${rows.map(([name,start,end], index) => {
+      const d = end - start;
+      const bar = d === 0 ? "" : `<i class="${d>0?"rise":"fall"}" style="left:${x(Math.min(start,end))};width:${Math.abs(d)/range*100}%"></i>`;
+      const guide = index < rows.length - 1 ? `<em style="left:${x(end)}"></em>` : "";
+      return `<div class="variance-row"><div>${name}</div><div class="variance-track" aria-hidden="true"><b style="left:${x(0)}"></b>${bar}${guide}</div><strong>${delta(d)}</strong></div>`;
+    }).join("")}</div>`;
+  };
+  const question = m && projects.length > 1 && m.leader > 0 ? "哪个项目超预算最多？" : "成本偏差是多少？";
+  return `<article class="reconcile">${totals}
+    <div class="investigate">
+      <div class="waterfall"><div><h2>偏差拆解</h2>${go("budget","预算明细")}</div>${breakdown()}</div>
+      <div class="ledger-ask"><h2>追查这笔偏差</h2>
+        ${btn("ask",question + icon("arrow"),question,"lead-query")}
+        <form id="startQuery"><input name="question" placeholder="从本月账目提问…" aria-label="成本问题" required maxlength="1000" autocomplete="off"><button class="primary" aria-label="发送问题">${icon("send")}</button></form>
+        <small>沿用当前筛选，可追问原因、查看底表。</small>
+      </div>
+    </div></article>`;
+}
+
 function home() {
   const list = [...D.alerts].sort(
     (a, b) => Number(b.status === "pending") - Number(a.status === "pending"),
   );
   return (
-    cards() +
+    varianceDesk() +
     `<div class="cols">${chart()}${mix()}</div><div class="cols equal">${projectRanking()}${section("异常信号 " + tag(list.length), signals(list.slice(0, 4), true), go("review", "全部归因"), `涉及 ${new Set(list.map((x) => x.project)).size} 个项目 · 点击查看依据并复核`)}</div>`
   );
 }

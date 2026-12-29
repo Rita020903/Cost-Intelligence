@@ -11,14 +11,14 @@
         ],
         [
           "Find the largest overrun",
-          "In Ask about costs, choose “Which project is most over budget?” Seabreeze Subtitles is $15,000 over."
+          "Under Investigate the gap, choose “Which project is most over budget?” Seabreeze Subtitles is $15,000 over."
         ],
         [
           "Follow the evidence",
           "The other projects offset $6,700. Ask “Why?” in the same chat. Check Seabreeze via View source rows."
         ]
       ],
-      "locate": "Locate Ask about costs"
+      "locate": "Locate the question"
     },
     "zh": {
       "title": "为什么一个项目的超支比全月净超支还大？",
@@ -29,14 +29,14 @@
         ],
         [
           "找出最大超支项",
-          "打开「问成本」，问“哪个项目超预算最多？”。海风字幕超支 15,000 美元。"
+          "在「追查这笔偏差」下点“哪个项目超预算最多？”。海风字幕超支 15,000 美元。"
         ],
         [
           "带着上下文核查",
           "其余项目合计抵消 6,700 美元。接着追问“为什么？”，点「查底表」核对海风字幕的账目。"
         ]
       ],
-      "locate": "定位问成本"
+      "locate": "定位提问入口"
     }
   };
   const tour = document.createElement("details");
@@ -76,7 +76,7 @@
   translate();
 
   locate.addEventListener("click", () => {
-    const target = document.querySelector("#heading [data-act=\"chat\"]");
+    const target = document.querySelector(".lead-query") || document.querySelector("#heading [data-act=\"chat\"]");
     if (!target) return;
     target.classList.add("demo-spotlight");
     target.addEventListener("blur", () => target.classList.remove("demo-spotlight"), { once: true });

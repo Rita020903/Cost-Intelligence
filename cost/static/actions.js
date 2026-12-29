@@ -349,6 +349,13 @@ for (const evt of ["mouseover", "focusin", "mouseout", "focusout"])
 async function submit(form) {
   const values = new FormData(form),
     payload = Object.fromEntries(values);
+  if (form.id === "startQuery") {
+    if (asking || !payload.question.trim()) return;
+    await showChat(true, D.q);
+    await ask(payload.question);
+    form.reset();
+    return;
+  }
   if (form.id === "askForm") return ask(payload.question);
   if (form.id === "reviewForm") {
     const key = form.dataset.key;

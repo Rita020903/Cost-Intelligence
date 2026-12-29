@@ -1240,3 +1240,60 @@ html[lang="en"] .slices {
     flex: 0 0 100%;
   }
 }
+
+/* Monthly reconciliation. The dotted connectors mark the cumulative positions. */
+article.reconcile { padding: 0; overflow: hidden }
+.ledger-totals {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  background: var(--pine,#103d35);
+  color: white;
+  padding: 22px 0;
+}
+.ledger-totals > div { padding: 0 clamp(14px,1.65vw,32px); overflow-wrap: anywhere }
+.ledger-totals > div + div { border-left: 1px solid #ffffff36 }
+.ledger-totals > div > span, .ledger-totals small { color: #dbefe6; font-size: 12px }
+.ledger-totals strong { display: block; font-size: clamp(22px,2.15vw,38px); line-height: 1.4; letter-spacing: -.035em; margin: 3px 0 }
+.ledger-totals > div:first-child strong { color: var(--lime,#d0ed8e) }
+.ledger-totals strong .high { color: #ffbb9c }
+.ledger-totals strong .low { color: #b9f3c9 }
+.investigate { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(310px,1fr) }
+.waterfall, .ledger-ask { padding: 20px clamp(16px,1.7vw,32px) }
+.waterfall > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.variance-steps { display: grid; margin-top: 12px }
+.variance-row {
+  display: grid;
+  grid-template-columns: minmax(110px,1fr) minmax(85px,1.8fr) minmax(88px,auto);
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  min-height: 42px;
+}
+.variance-row .link { padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; font-size: inherit }
+.variance-row strong { text-align: right; font: 600 14px var(--mono,monospace); overflow-wrap: anywhere }
+.variance-row:last-child { font-weight: 650 }
+.variance-track { height: 100%; position: relative; background: linear-gradient(0deg, transparent 48%,var(--line) 49% 51%,transparent 52%) }
+.variance-track b { position: absolute; width: 1px; background: var(--line); inset-block: 0 }
+.variance-track i { position: absolute; top: calc(50% - 8px); height: 16px; border-radius: 2px }
+.variance-track .rise { background: #c76a4b }
+.variance-track .fall { background: #41947b }
+.variance-row:last-child .variance-track i { background: var(--pine,#103d35) }
+.variance-track em { position: absolute; height: 100%; top: 50%; border-left: 1px dashed #769283 }
+.ledger-ask { background: #f6faf7; border-left: 1px solid var(--line); display: grid; align-content: center; gap: 11px }
+.ledger-ask .lead-query { display: flex; justify-content: space-between; font-size: 13px; text-align: left; white-space: normal; min-height: 40px; color: var(--pine,#103d35); border: 1px solid #bad5c4; background: #e4f2e7 }
+.ledger-ask .lead-query:hover { background: #d2eadd }
+.ledger-ask .lead-query svg { flex-shrink: 0 }
+#startQuery { grid-template-columns: minmax(0,1fr) auto; gap: 6px }
+#startQuery input { min-width: 0; width: 100% }
+@media (max-width: 1150px) and (min-width: 961px), (max-width: 810px) {
+  .investigate { grid-template-columns: 100% }
+  .ledger-ask { border-left: 0; border-top: 1px solid var(--line) }
+}
+@media (max-width: 660px) {
+  .ledger-totals { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 0; padding: 16px 0 }
+  .ledger-totals > div:nth-child(3) { border: none }
+  .variance-row { grid-template-columns: minmax(86px,1.3fr) minmax(42px,1fr) minmax(76px,auto); gap: 8px; font-size: 12px }
+  .variance-row strong { font-size: 12px }
+  .waterfall, .ledger-ask { padding: 15px 12px }
+  #startQuery input { font-size: 16px }
+}
