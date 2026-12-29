@@ -2,7 +2,11 @@
 
 **[Live demo](https://rita020903.github.io/Cost-Intelligence/?lang=en)** · [60-second tour](https://rita020903.github.io/Cost-Intelligence/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
 
-**One project ran $15,000 over forecast. Why was the whole month only $8,300 over?** In this fictional ledger, a budget owner can trace the difference to individual projects, question a proposed cause and check the original entries.
+Monitor spending against budget and forecast, investigate project overruns and ask follow-up questions that link back to the ledger.
+
+[![Cost Intelligence shows October spending of $308,900 against a $300,600 rolling forecast, with a monthly trend chart and a breakdown by cost category.](docs/screenshots/demo-en.jpg)](https://rita020903.github.io/Cost-Intelligence/?lang=en)
+
+**Why did one project exceed its forecast by $15,000 when October was only $8,300 over?** Open **Ask about costs** in the sample ledger. Ask “Which project is most over budget?” and then “Why?”
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Run locally to keep ledgers, investigation notes and conversations across sessions.
 
