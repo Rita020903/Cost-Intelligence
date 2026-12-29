@@ -1,18 +1,38 @@
 # Cost Intelligence
 
-**[Try the live demo](https://rita020903.github.io/Cost-Intelligence/)** · [中文](README.zh-CN.md) · [Download source](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
+**[Live demo](https://rita020903.github.io/Cost-Intelligence/?lang=en)** · [60-second tour](https://rita020903.github.io/Cost-Intelligence/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/AI-QA-Lab/portfolio/) · [Download source](https://github.com/Rita020903/Cost-Intelligence/archive/refs/heads/main.zip)
 
-One project overspent by $15,000. The entire month was only $8,300 over forecast. Ask **Which project is most over budget?** and follow up with **Why?** to see what offset the difference.
+**One project ran $15,000 over forecast. Why was the whole month only $8,300 over?** In this fictional ledger, a budget owner can trace the difference to individual projects, question a proposed cause and check the original entries.
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Run locally to keep ledgers, investigation notes and conversations across sessions.
 
 [CSV schema](docs/data.md) · [Conversation examples](docs/chat.md) · [Local API](docs/api.md)
 
-The local app combines a browser UI with a Python HTTP server and SQLite. Start with a variance, inspect the ledger, compare staffing and unit costs, then record a decision with evidence. All sample data is fictional. English is the default. Switch with **EN / 中文**. The local parser accepts short questions in either language. The chat renders responses in the selected language. API responses and source exports retain their original values.
+## My role
+
+I was the sole developer of the cost dashboard from v0 through v2 during my internship. I built the bilingual dashboard, budget monitoring, anomaly investigation tools and conversational follow-ups. I connected the dashboard to upstream data and checked that totals still reconciled when a reviewer drilled down to a single project.
+
+The hardest part was deciding how far the product could go in answering “Why?” An invoice can establish what was charged. Explaining why it changed can take a timesheet, an approved rate and a human review.
+
+## How the dashboard evolved
+
+I started with filters and breakdowns for labor and machine costs. Next I added investigation rules and made missing evidence visible. Later I separated staffing measures and comparison periods so reviewers could tell a forecast overrun from an increase since last month.
+
+I rebuilt those decisions here with a fictional ledger and a local question parser. The dashboard and follow-up answers use [the same calculations](cost/analytics.py).
+
+| Question | What changed in the public version | How to check it |
+| --- | --- | --- |
+| Where is the overrun? | I added project-level comparisons alongside the total. Offsetting savings can hide a large overrun. | Open **Budget** in October. Positive variances total $18,500. Savings of $10,200 bring the net to $8,300. |
+| What evidence would explain it? | I separated the arithmetic from the operational notes. A rush order gives a reviewer a lead. Confirming the cause requires evidence. | In **Investigations**, open Seabreeze Subtitles and check what is still unverified. |
+| Which comparison are we making? | I separated actuals against forecast from changes since last month, and in-house headcount from outsourced full-time equivalents (FTE). | Follow the questions below. Switch to November to see how a missing bill affects totals. |
+
+**I’d request the timesheet and rate card before attributing the overrun to rush work.** Seabreeze spent $6,000 more on outsourced labor than in September at the same 15 FTE. That explains a $400 increase per FTE-month. The forecast only breaks out in-house labor, so the ledger alone cannot tell us how much of the $15,000 forecast gap came from rush work.
+
+English is the default. Switch with **EN / 中文**. The local parser accepts short questions in either language. The chat renders responses in the selected language. API responses and source exports retain their original values.
 
 ## Run locally
 
-Use Python 3.10+ with SQLite. From the folder containing `run.py`, run the following command.
+The local app uses a browser UI and a Python HTTP server. With Python 3.10+ and SQLite installed, run this command from the folder containing `run.py`.
 
 ```sh
 python3 run.py
@@ -27,7 +47,7 @@ The October 2026 ledger has $308,900 in actual costs against a $300,600 rolling 
 | Question | What to check |
 | --- | --- |
 | Which project is most over budget? | Find the largest overrun, Seabreeze Subtitles. |
-| Why? | Inspect plan variance, month-over-month movements and unverified observations separately. |
+| Why? | Compare the $65,000 actual with the $50,000 forecast. Check ledger rows `202610-P01` and `202609-P01`. |
 | What about CPH? | $36,000 of outsourced labor divided by 15 FTE gives $2,400 per FTE-month. |
 | Last month? | The same project in September cost $2,000 per FTE-month. |
 
@@ -39,7 +59,7 @@ The October 2026 ledger has $308,900 in actual costs against a $300,600 rolling 
 
 Questions use a deterministic local parser with month and metric carry-over. The annual view lives in the budget tab. The default SQLite file at `.cost/cost.sqlite3` contains unencrypted local data and conversations. Only use authorized, de-identified records. Keep private exports and databases outside version control. This is a single-user loopback service without accounts or hosted integrations.
 
-Run `python3 -m unittest discover -v` to test calculations, snapshots, conversation handling, reviews and HTTP behavior. The HTTP tests use an ephemeral local port.
+Run `python3 -m unittest discover -v` to test calculations, snapshots, conversation handling, reviews and HTTP behavior. The [conversation tests](tests/test_chat.py) verify that English and Chinese follow-ups use the same filters and cite the matching ledger rows. The HTTP tests use an ephemeral local port.
 
 [MIT License](LICENSE)
 
