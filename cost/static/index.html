@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cost Intelligence · 成本分析</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/language.css">
+    <script defer src="/en.js"></script>
+    <script defer src="/language.js"></script>
+    <script defer src="/app.js"></script>
+    <script defer src="/actions.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <img src="/icon.svg" alt="" /><strong>Cost<span>Intelligence</span></strong>
+      </div>
+      <div class="language-switch"></div>
+      <nav id="nav" aria-label="主导航"></nav>
+      <div id="source"></div>
+    </aside>
+    <main>
+      <header id="heading"></header>
+      <section id="scope"></section>
+      <section id="view" aria-live="polite"><p>正在读取本机账本…</p></section>
+      <footer>Cost Intelligence · USD 美元计价　 /　 本机 SQLite 存储</footer>
+    </main>
+    <dialog id="panel"></dialog>
+    <dialog id="conversation"></dialog>
+    <dialog id="records"></dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
