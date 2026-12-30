@@ -343,3 +343,15 @@ dialog::backdrop { background: #051e1866 }
   #demo-tour .tour-controls { padding: 0 12px 2px }
   #demo-tour .tour-controls button:last-child { display: block; font-size: 12px }
 }
+
+#study-link {
+  display: block;
+  width: fit-content;
+  margin: -10px 0 12px;
+  padding: 6px 0;
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+#study-link:hover { text-decoration: underline }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Qwen replay · Cost Intelligence</title>
+    <link rel="icon" href="../cost/static/icon.svg">
+    <link rel="stylesheet" href="./study.css">
+    <script defer src="./study.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="../"><img width="29" height="29" src="../cost/static/icon.svg" alt="">Cost Intelligence</a>
+        <a id="demo" href="../?lang=en">Demo</a>
+        <a id="report" href="https://github.com/Rita020903/Cost-Intelligence/blob/main/docs/model-evaluation.md">Report ↗</a>
+        <a id="switch" href="?lang=zh" lang="zh">中文</a>
+      </nav>
+    </header>
+    <main>
+      <div id="intro" role="status">Loading the local Qwen run…</div>
+      <div id="scores"></div>
+      <section id="review" hidden>
+        <div class="toolbar">
+          <div id="filters"></div>
+          <span id="total" aria-live="polite"></span>
+        </div>
+        <div class="workspace">
+          <aside id="rail"></aside>
+          <select id="picker"></select>
+          <article id="detail"></article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

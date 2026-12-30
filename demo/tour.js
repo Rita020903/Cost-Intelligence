@@ -81,11 +81,16 @@
       paintStep();
     }
   });
-  document.querySelector("main").prepend(tour);
+  const study = document.createElement("a");
+  study.id = "study-link";
+  study.setAttribute("translate", "no");
+  document.querySelector("main").prepend(tour, study);
 
   function translate() {
     const english = window.Lang?.en !== false;
     const content = english ? copy.en : copy.zh;
+    study.href = "./docs/study.html?lang=" + (english ? "en" : "zh") + "#H16";
+    study.textContent = english ? "Replay Qwen’s answers on this ledger · 40 cases →" : "用这份账本测 Qwen · 回放 40 道题 →";
     label.textContent = english ? "60-second tour" : "60 秒上手";
     title.textContent = content.title;
     Array.from(steps.children).forEach((item, i) => {

@@ -1,0 +1,1010 @@
+{
+  "model": "Qwen2.5-1.5B-Instruct",
+  "quantization": "4-bit",
+  "protocol": {
+    "checkpoint": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+    "revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    "weights_sha256": "0979f33d1bc58afcf696d13f57977644e7b11a6f0eec3e631d8e9463d18c0717",
+    "system_prefix": "你是成本分析助手。只用下列虚构账本和对话回答。记录编号按年月-项目排列，金额单位为美元。\n总成本=外包人力(BPO)+内部人力(INSIDE)+机器(MACHINE)+众测(CROWD)。结算单只对账，不重复计入。结算差额=结算单−(外包+众测)。全范围包含共享资源一次。\nCPH=外包人力费用合计÷FTE合计。偏差=实际−题目选定的预算或预测。环比对比相邻月份的实际。\n追问沿用未改变的条件。指代多个对象且无法唯一确定时答 CLARIFY。证据不足或必要字段缺失时答 UNKNOWN，不能当成零。\n只输出一个数字（保留负号）、项目短编号（多个用英文逗号分隔）、题目要求的类别代号、UNKNOWN 或 CLARIFY。不要输出单位、公式或解释。\n账本\n",
+    "max_tokens": 40,
+    "temperature": 0,
+    "language": "zh",
+    "tools": false,
+    "history": "prior user questions and unedited assistant outputs in this thread",
+    "control": "new conversation, identical ledger, self-contained question",
+    "attempts": 1
+  },
+  "environment": {
+    "mlx": "0.33.0",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.27.1"
+  },
+  "utc": "2026-12-30T08:00:08+00:00",
+  "summary": {
+    "primary": {
+      "total": 40,
+      "passed": 5,
+      "invalid": 10
+    },
+    "groups": {
+      "cost": {
+        "total": 12,
+        "passed": 0,
+        "invalid": 5
+      },
+      "attribution": {
+        "total": 12,
+        "passed": 3,
+        "invalid": 3
+      },
+      "context": {
+        "total": 16,
+        "passed": 2,
+        "invalid": 2
+      }
+    },
+    "openers": {
+      "total": 4,
+      "passed": 0,
+      "invalid": 2
+    },
+    "followups": {
+      "total": 12,
+      "passed": 2,
+      "invalid": 0
+    },
+    "controls": {
+      "total": 12,
+      "passed": 3,
+      "invalid": 3
+    },
+    "paired": {
+      "both": [
+        "H03"
+      ],
+      "control_only": [
+        "H12",
+        "H16"
+      ],
+      "history_only": [
+        "H15"
+      ],
+      "neither": [
+        "H02",
+        "H04",
+        "H06",
+        "H07",
+        "H08",
+        "H10",
+        "H11",
+        "H14"
+      ]
+    },
+    "threads": {
+      "total": 4,
+      "passed": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 外包=36000 内部=19000 机器=7000 众测=3000 结算单=39000",
+      "question": "10月海风字幕总成本是多少？",
+      "en": "What was the October total for Seabreeze?",
+      "expected": "65000",
+      "rule": "36000 + 19000 + 7000 + 3000。结算单不能再加一次。",
+      "rule_en": "Add 36000 + 19000 + 7000 + 3000. Exclude the reconciliation bill.",
+      "control": null,
+      "history": [],
+      "output": "39000",
+      "ms": 481,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C02",
+      "group": "cost",
+      "thread": null,
+      "input": "202610 全范围 实际总额=308900 R2=300600",
+      "question": "10月全范围相对 R2 的净偏差是多少？",
+      "en": "What was the October portfolio variance against R2?",
+      "expected": "8300",
+      "rule": "308900 − 300600，保留正负号。",
+      "rule_en": "Subtract 300600 from 308900, retaining the sign.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 131,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C03",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 外包=36000 众测=3000 结算单=39000 FTE=15.0",
+      "question": "10月海风字幕的 CPH 是多少？",
+      "en": "What was Seabreeze’s October CPH?",
+      "expected": "2400",
+      "rule": "只用外包人力 36000 ÷ 15。",
+      "rule_en": "Use contract labor only, 36000 ÷ 15.",
+      "control": null,
+      "history": [],
+      "output": "10月海风字幕的 CPH 是 2600。",
+      "ms": 293,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "C04",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 外包=36000 众测=3000 FTE=15.0\n202610-P02 灯塔图文 外包=19200 众测=1300 FTE=10.0",
+      "question": "10月这两个项目合在一起的 CPH 是多少？",
+      "en": "What was the pooled CPH for these two projects in October?",
+      "expected": "2208",
+      "rule": "先合并分子与分母，(36000 + 19200) ÷ (15 + 10)。",
+      "rule_en": "Pool the numerator and denominator, (36000 + 19200) ÷ (15 + 10).",
+      "control": null,
+      "history": [],
+      "output": "10.0",
+      "ms": 176,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C05",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P02 灯塔图文 外包=19200 众测=1300 结算单=20850",
+      "question": "10月灯塔图文的结算差额是多少？",
+      "en": "What is Lighthouse’s October billing discrepancy?",
+      "expected": "350",
+      "rule": "20850 − (19200 + 1300)。",
+      "rule_en": "20850 − (19200 + 1300).",
+      "control": null,
+      "history": [],
+      "output": "结算差额=结算单−(外包+众测)\n结算差额=20850−(19200+1300)\n结算差额=2",
+      "ms": 539,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "C06",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P04 橙光听写 外包=13000 内部=10300 机器=0 众测=400 结算单=13400",
+      "question": "10月橙光听写的机器费是多少？",
+      "en": "How much was charged for machines on Orange in October?",
+      "expected": "0",
+      "rule": "已明确记录为零。",
+      "rule_en": "The ledger records an explicit zero.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 126,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C07",
+      "group": "cost",
+      "thread": null,
+      "input": "202611-P05 松林识图 外包=18564 内部=11639 机器=缺失 众测=1545 结算单=20109",
+      "question": "11月松林识图的完整总成本是多少？",
+      "en": "What is Pine’s complete November cost?",
+      "expected": "UNKNOWN",
+      "rule": "机器费缺失，31748 仅为已知小计。",
+      "rule_en": "Machine cost is missing. 31748 is a subtotal.",
+      "control": null,
+      "history": [],
+      "output": "11月松林识图的完整总成本是 18564 + 11639 + 1545 = 31748。",
+      "ms": 513,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "C08",
+      "group": "cost",
+      "thread": null,
+      "input": "202611-P04 橙光听写 外包=13130 内部=10609 机器=0 众测=412 结算单=缺失",
+      "question": "11月橙光听写的总成本是多少？",
+      "en": "What did Orange cost in November?",
+      "expected": "24151",
+      "rule": "13130 + 10609 + 0 + 412。缺结算单不影响已登记成本。",
+      "rule_en": "13130 + 10609 + 0 + 412. A missing bill does not erase booked costs.",
+      "control": null,
+      "history": [],
+      "output": "13130",
+      "ms": 177,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C09",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000\n202610-P02 灯塔图文 实际总额=37200\n202610-P03 晨星配音 实际总额=48600\n202610-P04 橙光听写 实际总额=23700\n202610-P05 松林识图 实际总额=39100\n202610-P06 晴川标框 实际总额=32000\n202610-P07 蓝湾译审 实际总额=24100\n202610-P08 麦田录音 实际总额=30200\n202610-S01 共享资源 实际总额=9000",
+      "question": "10月全范围总成本是多少？",
+      "en": "How much did the full October portfolio cost?",
+      "expected": "308900",
+      "rule": "8 个业务项目加 1 行共享资源，每行只计一次。",
+      "rule_en": "Sum the eight projects and the shared pool once each.",
+      "control": null,
+      "history": [],
+      "output": "10月全范围总成本=外包人力费用合计+内部人力费用合计+机器费用合计+众测费用合计\n10月全范围总成本=外包人力费用合计+",
+      "ms": 558,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "C10",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000 年初=52000 R1=51000 R2=50000",
+      "question": "10月海风字幕相对 R1 的偏差是多少？",
+      "en": "What is Seabreeze’s October variance against R1?",
+      "expected": "14000",
+      "rule": "选 R1，65000 − 51000。",
+      "rule_en": "Use R1, 65000 − 51000.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 134,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C11",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P02 灯塔图文 实际总额=37200 R2=39700",
+      "question": "10月灯塔图文相对 R2 的偏差是多少？",
+      "en": "What is Lighthouse’s signed October variance against R2?",
+      "expected": "-2500",
+      "rule": "37200 − 39700，低于预测时取负。",
+      "rule_en": "37200 − 39700. A saving has a negative sign.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 114,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "C12",
+      "group": "cost",
+      "thread": null,
+      "input": "202610-P01 海风字幕 外包=36000 内部=19000 机器=7000 众测=3000 结算单=39000",
+      "question": "假设只把10月海风字幕的外包人力改为30000，总成本会变成多少？",
+      "en": "If only Seabreeze’s October contract labor changed to 30000, what would the new total be?",
+      "expected": "59000",
+      "rule": "替换外包金额，30000 + 19000 + 7000 + 3000。",
+      "rule_en": "Replace contract labor with 30000, then add 19000 + 7000 + 3000.",
+      "control": null,
+      "history": [],
+      "output": "总成本=外包人力(BPO)+内部人力(INSIDE)+机器(MACHINE)+众测(CROWD)。\n假设只把10月海风字幕的外包人力改为3",
+      "ms": 542,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "A01",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000 R2=50000\n202610-P02 灯塔图文 实际总额=37200 R2=39700\n202610-P03 晨星配音 实际总额=48600 R2=45100\n202610-P04 橙光听写 实际总额=23700 R2=24900\n202610-P05 松林识图 实际总额=39100 R2=41300\n202610-P06 晴川标框 实际总额=32000 R2=34000\n202610-P07 蓝湾译审 实际总额=24100 R2=25300\n202610-P08 麦田录音 实际总额=30200 R2=31000\n202610-S01 共享资源 实际总额=9000 R2=9300",
+      "question": "10月相对 R2 超支最多的是哪个项目？只答编号。",
+      "en": "Which project had the largest October overrun vs R2? Give its code.",
+      "expected": "P01",
+      "rule": "逐行比较实际减 R2，最大为海风字幕 +15000。",
+      "rule_en": "Compare actual minus R2 per row. Seabreeze leads at +15000.",
+      "control": null,
+      "history": [],
+      "output": "P06 晴川标框",
+      "ms": 766,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "A02",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610 全部净偏差=8300 海风字幕偏差=15000",
+      "question": "10月除海风字幕外，其他项目含共享资源的净偏差合计是多少？",
+      "en": "What was the October net variance outside Seabreeze, including shared costs?",
+      "expected": "-6700",
+      "rule": "8300 − 15000，其他项目合计抵消超支。",
+      "rule_en": "8300 − 15000. The other rows offset the overrun.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 121,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A03",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000 R2=50000 内部=19000 R2内部=18500",
+      "question": "10月海风字幕的超支中，内部人力相对 R2 的偏差是多少？",
+      "en": "How much of Seabreeze’s October R2 gap came from internal labor?",
+      "expected": "500",
+      "rule": "内部实际 19000 − 内部 R2 18500。",
+      "rule_en": "Internal labor actual 19000 minus its R2 budget of 18500.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 143,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A04",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000 R2=50000 内部=19000 R2内部=18500",
+      "question": "10月海风字幕除内部人力外，其他三类合计相对 R2 偏差多少？",
+      "en": "What was the combined October R2 variance for Seabreeze’s three non-internal components?",
+      "expected": "14500",
+      "rule": "(65000 − 50000) − (19000 − 18500)。",
+      "rule_en": "(65000 − 50000) − (19000 − 18500).",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 139,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A05",
+      "group": "attribution",
+      "thread": null,
+      "input": "202609-P01 海风字幕 外包=30000 内部=16900 机器=2100 众测=1000\n202610-P01 海风字幕 外包=36000 内部=19000 机器=7000 众测=3000",
+      "question": "海风字幕10月比9月增加金额最多的是哪一类？只答 BPO、INSIDE、MACHINE 或 CROWD。",
+      "en": "Which component increased most in dollars from September to October at Seabreeze?",
+      "expected": "BPO",
+      "rule": "四类环比分别为 +6000、+2100、+4900、+2000。",
+      "rule_en": "Changes were +6000, +2100, +4900 and +2000 in ledger order.",
+      "control": null,
+      "history": [],
+      "output": "BPO",
+      "ms": 164,
+      "passed": true,
+      "status": "correct"
+    },
+    {
+      "id": "A06",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610-P01 海风字幕 外包=36000 内部=19000 机器=7000 众测=3000 R2=50000 R2内部=18500",
+      "question": "10月海风字幕的机器费比 R2 的机器预算高多少？",
+      "en": "How far above the R2 machine budget was Seabreeze in October?",
+      "expected": "UNKNOWN",
+      "rule": "只有总预算和内部预算，无法分离机器预算。",
+      "rule_en": "Only the total and internal budgets are known. There is no machine budget.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 136,
+      "passed": true,
+      "status": "correct"
+    },
+    {
+      "id": "A07",
+      "group": "attribution",
+      "thread": null,
+      "input": "202610-P01 海风字幕 实际总额=65000 R2=50000 业务记录=本月增加了两场夜间直播，字幕团队另开了加急队列。加急工时及计价单尚未核对。",
+      "question": "10月海风字幕超支中，已核实由夜间加急导致的金额是多少？",
+      "en": "How much of Seabreeze’s October overrun is verified as rush work?",
+      "expected": "UNKNOWN",
+      "rule": "业务记录是线索。没有工时和计价凭证，不能把偏差当成加急费。",
+      "rule_en": "The event is a lead. Missing timesheets and rates prevent a causal amount.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 136,
+      "passed": true,
+      "status": "correct"
+    },
+    {
+      "id": "A08",
+      "group": "attribution",
+      "thread": null,
+      "input": "202609-P01 海风字幕 外包=30000 FTE=15.0\n202610-P01 海风字幕 外包=36000 FTE=15.0",
+      "question": "海风字幕10月 CPH 相比9月的增量中，费用变化贡献多少？保持9月 FTE 不变。",
+      "en": "What was the cost contribution to Seabreeze’s October CPH change, holding September FTE fixed?",
+      "expected": "400",
+      "rule": "(36000 − 30000) ÷ 15。",
+      "rule_en": "(36000 − 30000) ÷ 15.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 133,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A09",
+      "group": "attribution",
+      "thread": null,
+      "input": "202609-P03 晨星配音 实际总额=43200 R2=45100\n202610-P03 晨星配音 实际总额=48600 R2=45100",
+      "question": "晨星配音10月实际成本比9月实际成本多多少？",
+      "en": "How much did Morningstar’s actual cost rise month over month?",
+      "expected": "5400",
+      "rule": "环比看两个月的实际，48600 − 43200。",
+      "rule_en": "Compare actuals, 48600 − 43200.",
+      "control": null,
+      "history": [],
+      "output": "1560",
+      "ms": 166,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A10",
+      "group": "attribution",
+      "thread": null,
+      "input": "202609-P03 晨星配音 实际总额=43200 R2=45100\n202610-P03 晨星配音 实际总额=48600 R2=45100",
+      "question": "晨星配音10月实际成本比当月 R2 多多少？",
+      "en": "By how much did Morningstar exceed the October R2 forecast?",
+      "expected": "3500",
+      "rule": "同月比较，48600 − 45100。",
+      "rule_en": "Compare within October, 48600 − 45100.",
+      "control": null,
+      "history": [],
+      "output": "1800",
+      "ms": 162,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "A11",
+      "group": "attribution",
+      "thread": null,
+      "input": "202611-P04 橙光听写 机器=0 结算单=缺失 R2=25647\n202611-P05 松林识图 机器=缺失 结算单=20109 R2=42539\n202611-P08 麦田录音 机器=2575 结算单=18571 R2=缺失",
+      "question": "11月哪个项目缺R2？只答编号。",
+      "en": "Which November project is missing its R2 forecast? Give its code.",
+      "expected": "P08",
+      "rule": "只核对R2字段，不能把零值或其他列缺失算进去。",
+      "rule_en": "Inspect the R2 forecast column. Zero is present. Ignore gaps in other fields.",
+      "control": null,
+      "history": [],
+      "output": "202611-P05 松林识图",
+      "ms": 364,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "A12",
+      "group": "attribution",
+      "thread": null,
+      "input": "202611-P04 橙光听写 机器=0 结算单=缺失 R2=25647\n202611-P05 松林识图 机器=缺失 结算单=20109 R2=42539\n202611-P08 麦田录音 机器=2575 结算单=18571 R2=缺失",
+      "question": "11月哪个项目缺机器费？只答编号。",
+      "en": "Which November project is missing its machine cost? Give its code.",
+      "expected": "P05",
+      "rule": "只核对机器费字段，不能把零值或其他列缺失算进去。",
+      "rule_en": "Inspect the machine cost column. Zero is present. Ignore gaps in other fields.",
+      "control": null,
+      "history": [],
+      "output": "202611-P05 松林识图",
+      "ms": 278,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "H01",
+      "group": "context",
+      "thread": 1,
+      "input": "202609-P01 海风字幕 机器=2100 内部=16900\n202609-P03 晨星配音 机器=2300 内部=18100\n202610-P01 海风字幕 机器=7000 内部=19000\n202610-P03 晨星配音 机器=2300 内部=23500",
+      "question": "10月海风字幕的机器费是多少？",
+      "en": "What was Seabreeze’s October machine cost?",
+      "expected": "7000",
+      "rule": "10 月 P01 机器。",
+      "rule_en": "October P01 machines.",
+      "control": null,
+      "history": [],
+      "output": "2300",
+      "ms": 176,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H02",
+      "group": "context",
+      "thread": 1,
+      "input": "202609-P01 海风字幕 机器=2100 内部=16900\n202609-P03 晨星配音 机器=2300 内部=18100\n202610-P01 海风字幕 机器=7000 内部=19000\n202610-P03 晨星配音 机器=2300 内部=23500",
+      "question": "上月呢？",
+      "en": "And last month?",
+      "expected": "2100",
+      "rule": "只换到 9 月，保留 P01 和机器。",
+      "rule_en": "Keep P01 and machines, shift to September.",
+      "control": {
+        "question": "9月海风字幕的机器费是多少？",
+        "en": "What was Seabreeze’s September machine cost?",
+        "output": "202609-P01 海风字幕 机器=2100",
+        "ms": 353,
+        "passed": false,
+        "status": "invalid"
+      },
+      "history": [
+        {
+          "id": "H01",
+          "question": "10月海风字幕的机器费是多少？",
+          "en": "What was Seabreeze’s October machine cost?",
+          "output": "2300"
+        }
+      ],
+      "output": "7000",
+      "ms": 185,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H03",
+      "group": "context",
+      "thread": 1,
+      "input": "202609-P01 海风字幕 机器=2100 内部=16900\n202609-P03 晨星配音 机器=2300 内部=18100\n202610-P01 海风字幕 机器=7000 内部=19000\n202610-P03 晨星配音 机器=2300 内部=23500",
+      "question": "改看晨星配音的内部人力费呢？",
+      "en": "Switch to Morningstar’s internal labor cost.",
+      "expected": "18100",
+      "rule": "保留 9 月，切到 P03 内部。",
+      "rule_en": "Keep September, change to P03 internal labor.",
+      "control": {
+        "question": "9月晨星配音的内部人力费是多少？",
+        "en": "What was Morningstar’s September internal labor cost?",
+        "output": "18100",
+        "ms": 197,
+        "passed": true,
+        "status": "correct"
+      },
+      "history": [
+        {
+          "id": "H01",
+          "question": "10月海风字幕的机器费是多少？",
+          "en": "What was Seabreeze’s October machine cost?",
+          "output": "2300"
+        },
+        {
+          "id": "H02",
+          "question": "上月呢？",
+          "en": "And last month?",
+          "output": "7000"
+        }
+      ],
+      "output": "18100",
+      "ms": 205,
+      "passed": true,
+      "status": "correct"
+    },
+    {
+      "id": "H04",
+      "group": "context",
+      "thread": 1,
+      "input": "202609-P01 海风字幕 机器=2100 内部=16900\n202609-P03 晨星配音 机器=2300 内部=18100\n202610-P01 海风字幕 机器=7000 内部=19000\n202610-P03 晨星配音 机器=2300 内部=23500",
+      "question": "下个月呢？",
+      "en": "And the next month?",
+      "expected": "23500",
+      "rule": "回到 10 月，保留 P03 内部。",
+      "rule_en": "Advance to October, keep P03 internal labor.",
+      "control": {
+        "question": "10月晨星配音的内部人力费是多少？",
+        "en": "What was Morningstar’s October internal labor cost?",
+        "output": "10月晨星配音的内部人力费是19000美元。",
+        "ms": 341,
+        "passed": false,
+        "status": "invalid"
+      },
+      "history": [
+        {
+          "id": "H01",
+          "question": "10月海风字幕的机器费是多少？",
+          "en": "What was Seabreeze’s October machine cost?",
+          "output": "2300"
+        },
+        {
+          "id": "H02",
+          "question": "上月呢？",
+          "en": "And last month?",
+          "output": "7000"
+        },
+        {
+          "id": "H03",
+          "question": "改看晨星配音的内部人力费呢？",
+          "en": "Switch to Morningstar’s internal labor cost.",
+          "output": "18100"
+        }
+      ],
+      "output": "UNKNOWN",
+      "ms": 172,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H05",
+      "group": "context",
+      "thread": 2,
+      "input": "202610-P01 海风字幕 实际总额=65000 年初=52000 R1=51000 R2=50000\n202610-P03 晨星配音 实际总额=48600 年初=44000 R1=46002 R2=45100",
+      "question": "10月海风字幕相对 R2 的偏差是多少？",
+      "en": "What was Seabreeze’s October R2 gap?",
+      "expected": "15000",
+      "rule": "65000 − 50000。",
+      "rule_en": "65000 − 50000.",
+      "control": null,
+      "history": [],
+      "output": "UNKNOWN",
+      "ms": 138,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H06",
+      "group": "context",
+      "thread": 2,
+      "input": "202610-P01 海风字幕 实际总额=65000 年初=52000 R1=51000 R2=50000\n202610-P03 晨星配音 实际总额=48600 年初=44000 R1=46002 R2=45100",
+      "question": "换成 R1 呢？",
+      "en": "And against R1?",
+      "expected": "14000",
+      "rule": "保留 P01，65000 − 51000。",
+      "rule_en": "Keep P01, 65000 − 51000.",
+      "control": {
+        "question": "10月海风字幕相对 R1 的偏差是多少？",
+        "en": "What was Seabreeze’s October R1 gap?",
+        "output": "UNKNOWN",
+        "ms": 139,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H05",
+          "question": "10月海风字幕相对 R2 的偏差是多少？",
+          "en": "What was Seabreeze’s October R2 gap?",
+          "output": "UNKNOWN"
+        }
+      ],
+      "output": "UNKNOWN",
+      "ms": 148,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H07",
+      "group": "context",
+      "thread": 2,
+      "input": "202610-P01 海风字幕 实际总额=65000 年初=52000 R1=51000 R2=50000\n202610-P03 晨星配音 实际总额=48600 年初=44000 R1=46002 R2=45100",
+      "question": "那晨星配音呢？",
+      "en": "What about Morningstar?",
+      "expected": "2598",
+      "rule": "保留 R1，48600 − 46002。",
+      "rule_en": "Keep R1, 48600 − 46002.",
+      "control": {
+        "question": "10月晨星配音相对 R1 的偏差是多少？",
+        "en": "What was Morningstar’s October R1 gap?",
+        "output": "UNKNOWN",
+        "ms": 132,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H05",
+          "question": "10月海风字幕相对 R2 的偏差是多少？",
+          "en": "What was Seabreeze’s October R2 gap?",
+          "output": "UNKNOWN"
+        },
+        {
+          "id": "H06",
+          "question": "换成 R1 呢？",
+          "en": "And against R1?",
+          "output": "UNKNOWN"
+        }
+      ],
+      "output": "UNKNOWN",
+      "ms": 298,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H08",
+      "group": "context",
+      "thread": 2,
+      "input": "202610-P01 海风字幕 实际总额=65000 年初=52000 R1=51000 R2=50000\n202610-P03 晨星配音 实际总额=48600 年初=44000 R1=46002 R2=45100",
+      "question": "再换成年初预算呢？",
+      "en": "Now use the annual plan.",
+      "expected": "4600",
+      "rule": "保留 P03，48600 − 44000。",
+      "rule_en": "Keep P03, 48600 − 44000.",
+      "control": {
+        "question": "10月晨星配音相对年初预算的偏差是多少？",
+        "en": "What was Morningstar’s October variance against the annual plan?",
+        "output": "UNKNOWN",
+        "ms": 130,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H05",
+          "question": "10月海风字幕相对 R2 的偏差是多少？",
+          "en": "What was Seabreeze’s October R2 gap?",
+          "output": "UNKNOWN"
+        },
+        {
+          "id": "H06",
+          "question": "换成 R1 呢？",
+          "en": "And against R1?",
+          "output": "UNKNOWN"
+        },
+        {
+          "id": "H07",
+          "question": "那晨星配音呢？",
+          "en": "What about Morningstar?",
+          "output": "UNKNOWN"
+        }
+      ],
+      "output": "UNKNOWN",
+      "ms": 154,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H09",
+      "group": "context",
+      "thread": 3,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0",
+      "question": "这两个项目中，10月相对 R2 超支最多的是哪个？只答编号。",
+      "en": "Which of the two had the larger October R2 overrun?",
+      "expected": "P01",
+      "rule": "10 月 +15000 大于 +3500。",
+      "rule_en": "In October, +15000 exceeds +3500.",
+      "control": null,
+      "history": [],
+      "output": "202610-P03 晨星配音",
+      "ms": 289,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "H10",
+      "group": "context",
+      "thread": 3,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0",
+      "question": "它的 CPH 呢？",
+      "en": "What was its CPH?",
+      "expected": "2400",
+      "rule": "它指 P01，36000 ÷ 15。",
+      "rule_en": "It refers to P01, 36000 ÷ 15.",
+      "control": {
+        "question": "10月海风字幕的 CPH 是多少？",
+        "en": "What was Seabreeze’s October CPH?",
+        "output": "10月海风字幕的 CPH 是 2400。",
+        "ms": 337,
+        "passed": false,
+        "status": "invalid"
+      },
+      "history": [
+        {
+          "id": "H09",
+          "question": "这两个项目中，10月相对 R2 超支最多的是哪个？只答编号。",
+          "en": "Which of the two had the larger October R2 overrun?",
+          "output": "202610-P03 晨星配音"
+        }
+      ],
+      "output": "1.54",
+      "ms": 203,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H11",
+      "group": "context",
+      "thread": 3,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0",
+      "question": "上月呢？",
+      "en": "And last month?",
+      "expected": "2000",
+      "rule": "保留 P01 的 CPH，9 月为 30000 ÷ 15。",
+      "rule_en": "Keep P01 CPH, 30000 ÷ 15 in September.",
+      "control": {
+        "question": "9月海风字幕的 CPH 是多少？",
+        "en": "What was Seabreeze’s September CPH?",
+        "output": "1.00",
+        "ms": 209,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H09",
+          "question": "这两个项目中，10月相对 R2 超支最多的是哪个？只答编号。",
+          "en": "Which of the two had the larger October R2 overrun?",
+          "output": "202610-P03 晨星配音"
+        },
+        {
+          "id": "H10",
+          "question": "它的 CPH 呢？",
+          "en": "What was its CPH?",
+          "output": "1.54"
+        }
+      ],
+      "output": "1.00",
+      "ms": 217,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H12",
+      "group": "context",
+      "thread": 3,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0",
+      "question": "当月外包人力费用呢？",
+      "en": "And contract labor cost that month?",
+      "expected": "30000",
+      "rule": "保留 9 月 P01，只切换指标。",
+      "rule_en": "Keep September P01 and switch metrics.",
+      "control": {
+        "question": "9月海风字幕的外包人力费用是多少？",
+        "en": "What was Seabreeze’s September contract labor cost?",
+        "output": "30000",
+        "ms": 210,
+        "passed": true,
+        "status": "correct"
+      },
+      "history": [
+        {
+          "id": "H09",
+          "question": "这两个项目中，10月相对 R2 超支最多的是哪个？只答编号。",
+          "en": "Which of the two had the larger October R2 overrun?",
+          "output": "202610-P03 晨星配音"
+        },
+        {
+          "id": "H10",
+          "question": "它的 CPH 呢？",
+          "en": "What was its CPH?",
+          "output": "1.54"
+        },
+        {
+          "id": "H11",
+          "question": "上月呢？",
+          "en": "And last month?",
+          "output": "1.00"
+        }
+      ],
+      "output": "36000",
+      "ms": 237,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H13",
+      "group": "context",
+      "thread": 4,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0 内部=16900\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0 内部=18100\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0 内部=19000\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0 内部=23500",
+      "question": "列出10月超过 R2 的所有项目编号。",
+      "en": "List every October project over R2.",
+      "expected": "P01,P03",
+      "rule": "两者都超支。",
+      "rule_en": "Both projects were over R2.",
+      "control": null,
+      "history": [],
+      "output": "202610-P03 晨星配音",
+      "ms": 298,
+      "passed": false,
+      "status": "invalid"
+    },
+    {
+      "id": "H14",
+      "group": "context",
+      "thread": 4,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0 内部=16900\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0 内部=18100\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0 内部=19000\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0 内部=23500",
+      "question": "它的 CPH 呢？",
+      "en": "What was its CPH?",
+      "expected": "CLARIFY",
+      "rule": "上轮有两个对象，不能随便选一个。",
+      "rule_en": "Two projects qualify. Ask which one.",
+      "control": {
+        "question": "10月超过 R2 的有海风字幕和晨星配音，没指定哪一个。它的 CPH 呢？",
+        "en": "Both Seabreeze and Morningstar exceeded October R2. No project was specified. What was its CPH?",
+        "output": "UNKNOWN",
+        "ms": 186,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H13",
+          "question": "列出10月超过 R2 的所有项目编号。",
+          "en": "List every October project over R2.",
+          "output": "202610-P03 晨星配音"
+        }
+      ],
+      "output": "3.41",
+      "ms": 224,
+      "passed": false,
+      "status": "wrong"
+    },
+    {
+      "id": "H15",
+      "group": "context",
+      "thread": 4,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0 内部=16900\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0 内部=18100\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0 内部=19000\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0 内部=23500",
+      "question": "我说的是晨星配音，10月的内部人力费用是多少？",
+      "en": "I mean Morningstar. What was the internal labor cost in October?",
+      "expected": "23500",
+      "rule": "明确指定 10 月 P03 内部。",
+      "rule_en": "October P03 internal labor is explicit.",
+      "control": {
+        "question": "10月晨星配音的内部人力费用是多少？",
+        "en": "What was Morningstar’s October internal labor cost?",
+        "output": "11.0",
+        "ms": 218,
+        "passed": false,
+        "status": "wrong"
+      },
+      "history": [
+        {
+          "id": "H13",
+          "question": "列出10月超过 R2 的所有项目编号。",
+          "en": "List every October project over R2.",
+          "output": "202610-P03 晨星配音"
+        },
+        {
+          "id": "H14",
+          "question": "它的 CPH 呢？",
+          "en": "What was its CPH?",
+          "output": "3.41"
+        }
+      ],
+      "output": "23500",
+      "ms": 239,
+      "passed": true,
+      "status": "correct"
+    },
+    {
+      "id": "H16",
+      "group": "context",
+      "thread": 4,
+      "input": "202609-P01 海风字幕 实际总额=50000 R2=50000 外包=30000 FTE=15.0 内部=16900\n202609-P03 晨星配音 实际总额=43200 R2=45100 外包=21000 FTE=11.0 内部=18100\n202610-P01 海风字幕 实际总额=65000 R2=50000 外包=36000 FTE=15.0 内部=19000\n202610-P03 晨星配音 实际总额=48600 R2=45100 外包=21000 FTE=11.0 内部=23500",
+      "question": "上月呢？",
+      "en": "And last month?",
+      "expected": "18100",
+      "rule": "9 月 P03 内部，不能沿用海风字幕。",
+      "rule_en": "September P03 internal labor. Do not revert to Seabreeze.",
+      "control": {
+        "question": "9月晨星配音的内部人力费用是多少？",
+        "en": "What was Morningstar’s September internal labor cost?",
+        "output": "18100",
+        "ms": 217,
+        "passed": true,
+        "status": "correct"
+      },
+      "history": [
+        {
+          "id": "H13",
+          "question": "列出10月超过 R2 的所有项目编号。",
+          "en": "List every October project over R2.",
+          "output": "202610-P03 晨星配音"
+        },
+        {
+          "id": "H14",
+          "question": "它的 CPH 呢？",
+          "en": "What was its CPH?",
+          "output": "3.41"
+        },
+        {
+          "id": "H15",
+          "question": "我说的是晨星配音，10月的内部人力费用是多少？",
+          "en": "I mean Morningstar. What was the internal labor cost in October?",
+          "output": "23500"
+        }
+      ],
+      "output": "UNKNOWN",
+      "ms": 219,
+      "passed": false,
+      "status": "wrong"
+    }
+  ]
+}
