@@ -25,7 +25,7 @@ ASSETS = {
     "/actions.js": ("actions.js", "text/javascript"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
 }
-EXPORTS = {"template", "source", "ledger", "summary", "alerts"}
+EXPORTS = {"roster", "template", "source", "ledger", "summary", "alerts"}
 MAX_BODY = 4 * 1024 * 1024
 
 

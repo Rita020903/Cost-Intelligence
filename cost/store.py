@@ -84,6 +84,12 @@ class Store:
                 )
             """)
             db.execute("""
+                CREATE TABLE IF NOT EXISTS rosters (
+                    version INTEGER PRIMARY KEY REFERENCES snapshots(version),
+                    expected TEXT NOT NULL
+                )
+            """)
+            db.execute("""
                 CREATE TABLE IF NOT EXISTS workspace (
                     singleton INTEGER PRIMARY KEY CHECK (singleton=1),
                     version INTEGER NOT NULL REFERENCES snapshots(version),
@@ -157,6 +163,11 @@ class Store:
         return json.loads(row["ledger"])
 
     @staticmethod
+    def _roster(db, version):
+        row = db.execute("SELECT expected FROM rosters WHERE version=?", (version,)).fetchone()
+        return json.loads(row["expected"]) if row else {}
+
+    @staticmethod
     def _reviews(db, version, key=None):
         sql = "SELECT alert,rev,at,entry FROM review_log WHERE version=?"
         params = (version,)
@@ -196,6 +207,7 @@ class Store:
                 name=current["name"],
                 demo=current["demo"],
                 rows=self._rows(db, version),
+                roster=self._roster(db, version),
                 reviews=self._reviews(db, version),
                 snapshots=listing,
             )
@@ -212,7 +224,10 @@ class Store:
         rows = data.parse_csv(raw)
         if not rows:
             raise ValueError("请至少导入一条成本记录。")
+        roster = data.parse_roster(payload["roster"], rows) if "roster" in payload else {}
         fingerprint = _fingerprint(rows)
+        if roster:
+            fingerprint = sha256((fingerprint + _encode(roster)).encode("utf-8")).hexdigest()
         with self._connect(write=True) as db:
             self._active(db, epoch)
             previous = db.execute(
@@ -224,6 +239,8 @@ class Store:
                     epoch=epoch, version=previous["version"], count=len(rows), duplicate=True
                 )
             version = self._add(db, name, rows, fingerprint)
+            if roster:
+                db.execute("INSERT INTO rosters VALUES (?,?)", (version, _encode(roster)))
             db.execute("UPDATE workspace SET version=?,epoch=epoch+1 WHERE singleton=1", (version,))
             return dict(epoch=epoch + 1, version=version, count=len(rows), duplicate=False)
 
@@ -292,8 +309,10 @@ class Store:
                     raise Conflict("已有新回复，请刷新对话后再追问。")
                 # Continuations use the last persisted answer, not a client-supplied scope.
                 context = json.loads(latest["reply"])["context"]
+            roster = self._roster(db, version)
             reply = chat.answer(
-                self._rows(db, version), question, context, self._reviews(db, version)
+                self._rows(db, version), question, context, self._reviews(db, version),
+                **({"roster": roster} if roster else {})
             )
             db.execute(
                 "INSERT INTO chat_log VALUES (?,?,?,?,?,?)",

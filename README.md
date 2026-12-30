@@ -4,6 +4,8 @@
 
 **One project ran $15,000 over forecast. Why was the whole month only $8,300 over?** Follow the October variance from the monthly total to individual ledger rows. The other projects together came in $6,700 below plan.
 
+**Can one missing row turn an overrun into savings?** Expand **What if one row is missing?** to see why the app holds the result at 8 of 9 rows. The revised rules passed **16/16** targeted application checks, up from **7/16**, covering bilingual follow-ups, missing rows and zero budgets. [Inspect the before-and-after evidence](docs/product-evaluation.md) · [Run offline](evaluate_product.py)
+
 **“And last month?”** In my local test, Qwen2.5-1.5B-Instruct got October’s $23,500 right, then answered UNKNOWN. Naming the project, month and expense in a fresh chat recovered $18,100. It passed **5 of 40** Chinese prompts on the synthetic ledger, including **2 of 12** follow-ups. The standalone versions scored **3 of 12**. The demo uses code to query the ledger and calculate costs.
 
 [Replay the exchange](https://rita020903.github.io/Cost-Intelligence/docs/study.html?lang=en#H16) · [Compare two baselines](https://rita020903.github.io/Cost-Intelligence/docs/study.html?lang=en#A09) · [Scoring and reproduction](docs/model-evaluation.md)

@@ -70,10 +70,10 @@ TERMS = (
         "gap",
         r"超(?:出|了)?(?:预算|计划|滚测|预测)|超支|超额|(?:预算|滚测|预测|计划)(?:差额|偏差|差异|差距|缺口)|差额|偏差|差异",
     ),
-    ("machine", r"机器|机算|算力"),
+    ("machine", r"机器(?:费用?)?|机算|算力"),
     ("crowd", r"众测|众包"),
     ("billed", r"(?:bpo|外包)?(?:结算单|发票|账单|已结算)"),
-    ("inside", r"(?:inhouse|内部|自有|ih)(?:人力|人工)?"),
+    ("inside", r"(?:inhouse|内部|自有|ih)(?:人力|人工)?(?:费用?)?"),
     ("bpo", r"(?:bpo|外包)(?:直接)?人力|外包人工"),
     ("external", r"bpo|外包|总账"),
     ("budget", r"预算|滚测|滚动预测|预测|计划"),
@@ -82,7 +82,7 @@ TERMS = (
 # Only known vocabulary may accompany dimensions. Unparsed names are not silently dropped.
 PHRASES = (
     "帮我看看|帮我查一下|帮忙|给我|看一下|查一下|告诉我|请问|我想知道|想了解|能否|可以|"
-    "如果|切换到|改成|换成|换到|换为|切到|改为|改用|换用|使用|用|查询|比较|对比|显示|查看|看看|只看|仅看|"
+    "我说的是|改看|再换成|如果|切换到|改成|换成|换到|换为|切到|改为|改用|换用|使用|用|查询|比较|对比|显示|查看|看看|只看|仅看|"
     "列出|清单|为什么|怎么回事|怎么了|怎么|什么|原因|人工归因|归因|解释|分析|拆解|核查|核实|已有|证据|依据|建议|复核|状态|结论|详情|贡献|一下|分别|"
     "涨幅|增幅|涨得|涨了|下降|减少|增加|上涨|上升|增长|降低|下降|跌幅|下跌|"
     "同比|环比|相比|排名|排行|排序|排第|排在|前几|前三|第一|top[13]?|最高|最低|波动|变化|"
@@ -99,6 +99,7 @@ MONTH = re.compile(
     r"(?:(\d{4})年)?(\d{1,2}|十二|十一|十|[一二三四五六七八九])月份?|(?<!\d)(\d{4})[-/](\d{1,2})(?!\d)月?"
 )
 CN_MONTHS = {v: i for i, v in enumerate("一 二 三 四 五 六 七 八 九 十 十一 十二".split(), 1)}
+NEXT_MONTH = re.compile(r"下一个月|下个月|下月")
 RELATIVE = re.compile(r"上一个月|上个月|上月|前月")
 PLAN_PATTERNS = {
     "base": r"年初预算|年初|初始预算|base",
@@ -110,6 +111,15 @@ PLAN_PATTERNS = {
 
 class Clarify(ValueError):
     """A supported dimension or question could not be resolved uniquely."""
+
+
+class NeedProject(Clarify):
+    """Keep the requested metric while the user supplies the missing project."""
+
+    def __init__(self, query, metric, candidates):
+        super().__init__("无法确定指的是哪个项目。请写明项目名，或选择全部项目。")
+        self.context = dict(query, metric=metric, intent="value", pending_project=True,
+                            candidates=candidates)
 
 
 def compact(value):
@@ -184,6 +194,7 @@ def parse(rows, question, context):
         metric = "total"
         changed = True
         text = re.sub("重置(?:筛选|条件)?|清空筛选|全部范围|全局", " ", text)
+    all_projects = bool(re.search(r"(?:全部|所有|不限|各个|各)项目|项目(?:不限|全部)", text))
     text, named = extract_names(text, q, options)
     changed |= named
     # Keep a project reference separate from metric parsing. A month change can
@@ -195,6 +206,9 @@ def parse(rows, question, context):
     dates = list(MONTH.finditer(text))
     relative = bool(RELATIVE.search(text))
     compare = bool(re.search("环比|相比|比较|对比|比上|比前", text))
+    forward = NEXT_MONTH.search(text)
+    if forward and (relative or dates or compare):
+        raise Clarify("请指定一个月份。我会另列上一个自然月作比较。")
     if len(dates) == 2 and text[dates[0].end() : dates[1].start()].strip() == "比":
         start = period(dates[0], q["month"][:4])
         prev = analytics.previous(start)
@@ -203,7 +217,14 @@ def parse(rows, question, context):
             text = re.sub("多了|少了", "", text)
     if len(dates) > 1 or (dates and relative and not compare):
         raise Clarify("请指定一个月份。我会另列上一个自然月作比较。")
-    if dates:
+    if forward:
+        year, mon = map(int, q["month"].split("-"))
+        if year == 9999 and mon == 12:
+            raise Clarify("请输入有效的年份和 1 到 12 月。")
+        q["month"] = f"{year + (mon == 12):04}-{mon % 12 + 1:02}"
+        text = NEXT_MONTH.sub(" ", text)
+        changed = True
+    elif dates:
         q["month"] = period(dates[0], q["month"][:4])
         text = MONTH.sub(" ", text)
         changed = True
@@ -289,15 +310,21 @@ def parse(rows, question, context):
         raise Clarify(
             "未识别完整的项目、范围或指标，暂不扩大查询范围。请使用看板里的完整名称和单个月份。"
         )
+    choices = context.get("candidates")
+    choices = ([name for name in choices if name in options["project"]][:6]
+               if isinstance(choices, list) else [])
+    if (context.get("pending_project") and not q["project"] and not reset
+            and not all_projects and not ranking and not alerts and not missing):
+        raise NeedProject(q, metric, choices)
     prior_rank = context.get("intent") == "ranking"
     if prior_rank and not ranking and (refers or (why and not changed)) and not reset and not named:
         winner = context.get("winner")
         if (not winner or winner not in options["project"] or context.get("multiple")
                 or not any(r["project"] == winner for r in analytics.select(rows, scope(rows, context)))):
-            raise Clarify("无法确定指的是哪个项目。请写明项目名，或选择全部项目。")
+            raise NeedProject(q, metric, choices)
         q["project"] = winner
     elif refers and not q["project"]:
-        raise Clarify("无法确定指的是哪个项目。请写明项目名，或选择全部项目。")
+        raise NeedProject(q, metric, choices)
     if missing:
         intent = "missing"
     elif alerts and why:
@@ -361,6 +388,14 @@ def compare_text(metric, current, prior):
     diff = current - prior
     delta = f"{diff / prior:+.1%}" if prior > 0 else "上月基数非正，变化率不可算"
     return f"上月为 {fmt(metric, prior)}，环比 {fmt(metric, diff, True)}（{delta}）。"
+
+
+def coverage_message(stat):
+    labels = stat["missing_rows"]
+    why = ("应报名单缺整行" if stat["coverage_basis"] == "roster" else "上月存在、本月缺整行")
+    return (f"{why} · " + "、".join(labels[:8]) + ("…" if len(labels) > 8 else "")
+            + f"。已到 {stat['count']}/{stat['expected_rows']} 行，已知小计 {price(stat['known'])}。"
+            + "请核实项目退出或漏报，暂不计算全范围偏差。")
 
 
 def shortfall(stat, k):
@@ -491,6 +526,8 @@ def rank_projects(result, ctx):
         text += " · 限当前项目"
     if ctx.get("listing") and len(items) > 1:
         ctx["multiple"] = True
+    if ctx.get("multiple") or len(tied) > 1:
+        ctx["candidates"] = [name for _, name in items[:6]] if ctx.get("multiple") else tied[:6]
     for i, (n, name) in enumerate(items if ctx.get("listing") else items[:3], 1):
         amount = (
             f"{100 * n:+.1f} 个百分点" if metric == "execution" and delta else fmt(metric, n, delta)
@@ -519,6 +556,8 @@ def missing_text(result):
         "seconds": "AHT",
     }
     gaps = []
+    if result["current"]["missing_rows"]:
+        gaps.append(coverage_message(result["current"]))
     for project in result["projects"]:
         row = project["row"]
         missing = [
@@ -530,6 +569,8 @@ def missing_text(result):
         if missing:
             gaps.append(f"{project['name']}缺少{'、'.join(missing)}")
     if gaps:
+        if result["current"]["missing_rows"]:
+            return "\n".join(gaps[:10])
         return (
             f"发现 {len(gaps)} 个项目有缺口，未知值未计为零。\n"
             + "\n".join(gaps[:10])
@@ -552,9 +593,8 @@ def alerts_text(result, reviews, metric=None):
         status = review.get("status", "pending")
         label = workflow.STATUS.get(status, workflow.STATUS["pending"])
         delta = fmt(item["metric"], item["delta"], True)
-        lines.append(
-            f"{item['project']} · {item['title']} · {label}，相对{item['basis']} {delta}（{item['rate']:+.1%}）。"
-        )
+        percent = f"（{item['rate']:+.1%}）" if item["rate"] is not None else "（零基准）"
+        lines.append(f"{item['project']} · {item['title']} · {label}，相对{item['basis']} {delta}{percent}。")
         if status in ("confirmed", "active", "closed"):
             tags = "、".join(review.get("tags", []))
             if tags:
@@ -612,7 +652,7 @@ def explain(result, metric, reviews):
     return "\n".join(lines)
 
 
-def answer(rows, question, context, reviews):
+def answer(rows, question, context, reviews, roster=None):
     """Interpret a short question against the loaded snapshot. Mutate no inputs."""
     if not isinstance(question, str) or not question.strip() or len(question) > 1000:
         raise ValueError("请提供 1 至 1000 字的问题。")
@@ -632,21 +672,32 @@ def answer(rows, question, context, reviews):
             if context.get(key) is True:
                 prior[key] = True
         prior.setdefault("metric", "total")
+        if isinstance(err, NeedProject):
+            prior = err.context
+        elif context.get("pending_project") is True:
+            prior["pending_project"] = True
+            prior["candidates"] = context.get("candidates", [])
+        elif prior.get("multiple"):
+            prior["candidates"] = context.get("candidates", [])
+        choices = prior.get("candidates") if prior.get("pending_project") else None
+        if not isinstance(choices, list) or not all(isinstance(name, str) for name in choices):
+            choices = None
         return dict(
             text=str(err),
             context=prior,
             refs=[],
-            suggestions=DEFAULTS.copy(),
+            suggestions=choices if isinstance(choices, list) and choices else DEFAULTS.copy(),
             title="需要补充范围",
             clarification=True,
         )
-    result = analytics.report(rows, ctx)
+    result = analytics.report(rows, ctx, roster)
     q = result["q"]
     intent, metric = ctx["intent"], ctx["metric"]
     scope_title = " · ".join(q[k] for k in DIMENSIONS if q[k]) or "全部项目"
     title = f"{q['month']} · {scope_title}"
     suggestions = ["为什么？", "上月呢？", "有哪些异常？"]
-    if not result["current"]["count"]:
+    incomplete = bool(result["current"]["missing_rows"])
+    if not result["current"]["count"] and not incomplete:
         return dict(
             text="这个月份和范围没有记录。请切换月份或重置筛选。",
             context=ctx,
@@ -655,16 +706,23 @@ def answer(rows, question, context, reviews):
             title=title,
             clarification=False,
         )
-    if intent == "missing":
+    if incomplete and intent not in ("alerts", "missing"):
+        text = coverage_message(result["current"])
+        suggestions = ["有哪些缺口？", "上月呢？", "有哪些异常？"]
+    elif intent == "missing":
         text = missing_text(result)
         suggestions = ["上月呢？", "总成本是多少？", "有哪些异常？"]
     elif intent == "alerts":
         text = alerts_text(result, reviews)
+        if incomplete:
+            text = coverage_message(result["current"]) + "\n" + text
         suggestions = ["为什么？", "有哪些缺口？", "上月呢？"]
     elif intent == "ranking":
         text = rank_projects(result, ctx)
         if ctx.get("winner") and not ctx.get("multiple"):
             suggestions = ["为什么？", "它的 CPH 呢？", "全部项目的 CPH 呢？"]
+        elif ctx.get("candidates"):
+            suggestions = ["它的 CPH 呢？", "全部项目的 CPH 呢？", "上月呢？"]
         else:
             suggestions = ["全部项目的 CPH 呢？", "上月呢？", "有哪些异常？"]
     elif intent == "why":
@@ -675,7 +733,10 @@ def answer(rows, question, context, reviews):
     if intent in ("value", "why") and result["current"][metric] is None:
         suggestions = ["有哪些缺口？", "上月呢？", "重置筛选"]
     refs = [row["id"] for row in analytics.select(rows, q)]
-    if intent != "missing" and (intent != "ranking" or ctx["rank"] in CHANGES):
+    if incomplete:
+        previous_rows = analytics.select(rows, {**q, "month": analytics.previous(q["month"])})
+        refs.extend(r["id"] for r in previous_rows if r["project"] in result["current"]["missing_rows"])
+    elif intent != "missing" and (intent != "ranking" or ctx["rank"] in CHANGES):
         refs.extend(
             row["id"]
             for row in analytics.select(rows, {**q, "month": analytics.previous(q["month"])})

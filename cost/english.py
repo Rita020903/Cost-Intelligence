@@ -19,6 +19,7 @@ VOCABULARY = {
     "异常": "alerts|alert|anomalies|anomaly|risks|issues|flags|outliers",
     "缺失": "gaps|missing|incomplete",
     "重置筛选": "clear filters|reset filters|reset|clear all filters",
+    "下月": "next month|following month",
     "上月": "last month|previous month|month before",
     "本月": "this month|current month",
     "环比": "mom|month over month|month-on-month|month-over-month|monthly change",

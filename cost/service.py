@@ -17,17 +17,39 @@ def check_epoch(state, q):
 def view(state, query):
     check_epoch(state, query)
     rows = state["rows"]
-    result = a.report(rows, query)
+    roster = state.get("roster", {})
+    result = a.report(rows, query, roster)
+    options = a.options(rows)
+    options["month"] = sorted(set(options["month"]) | set(roster))
+    # A read-only negative control. Keep the full expected set, omit the leader
+    # from a copy only and let the same coverage check decide what is reportable.
+    if state["demo"] and result["bridge"] and len(result["projects"]) > 1:
+        name = result["bridge"]["largest"]
+        row = next(p["row"] for p in result["projects"] if p["name"] == name)
+        drop = row["id"]
+        month = result["q"]["month"]
+        sample = [r for r in rows if r["id"] != drop]
+        manifest = {month: [p["name"] for p in result["projects"]]}
+        check = a.month_stats(sample, {**result["q"], "plan": result["current"]["plan"]}, manifest)
+        result["omission"] = dict(name=name, row=drop, received=check["count"],
+                                  expected=check["expected_rows"], held=check["gap"] is None,
+                                  known=check["known"], apparent=result["bridge"]["others"])
+        # An independent second copy keeps the same spend but zeroes the plan.
+        plan = result["current"]["plan"]
+        zero = {**row, plan: 0, plan + "_inside": 0}
+        probe = a.report([zero], dict(month=month, plan=plan))
+        result["zero_probe"] = next((x for x in probe["alerts"] if x["code"] == "UNPLANNED"), None)
     for signal in result["alerts"]:
         review = state["reviews"].get(signal["key"])
         signal["review"] = review
         if review:
             signal["status"] = review["status"]
-    grid = a.month_grid(rows, result["q"])
+    grid = a.month_grid(rows, result["q"], roster)
     return {
         **result,
         **{k: state[k] for k in ("version", "epoch", "name", "demo", "snapshots")},
-        "options": a.options(rows),
+        "options": options,
+        "roster_months": sorted(roster),
         "grid": grid,
         "annual": a.annual(grid),
         "status": workflow.STATUS,
@@ -67,6 +89,14 @@ def export_csv(state, query):
     kind = query["kind"]
     if kind == "template":
         return data.template()
+    if kind == "roster":
+        out = io.StringIO(newline="")
+        writer = csv.writer(out)
+        writer.writerow(["month", "project"])
+        for month, names in sorted(state.get("roster", {}).items()):
+            for name in names:
+                writer.writerow([month, safe(name)])
+        return out.getvalue()
     if kind == "source":
         return data.csv_text(state["rows"])
     v = view(state, query)
@@ -91,10 +121,11 @@ def export_csv(state, query):
             "cpc",
         ]
         others = ["fte", "hc", "output", "seconds", "missing", "missing_plan", "missing_billed"]
-        writer.writerow(["month", "plan", *amounts, *others])
+        writer.writerow(["month", "plan", *amounts, *others, "coverage_basis", "received", "expected", "missing_rows"])
         for m in v["grid"]:
             writer.writerow(
-                [m["month"], m["plan"], *(usd(m[k]) for k in amounts), *(m[k] for k in others)]
+                [m["month"], m["plan"], *(usd(m[k]) for k in amounts), *(m[k] for k in others),
+                 m["coverage_basis"], m["count"], m["expected_rows"], safe(" | ".join(m["missing_rows"]))]
             )
     elif kind == "alerts":
         writer.writerow(

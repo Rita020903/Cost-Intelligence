@@ -1,0 +1,714 @@
+[
+  {
+    "id": "ZH1",
+    "task": "202610-P03 cph $1,909.09 / FTE·月",
+    "observed": {
+      "project": "晨星配音",
+      "month": "2026-10",
+      "metric": "gap",
+      "plan": "auto",
+      "value": false,
+      "citation": true,
+      "clarified": true
+    },
+    "expected": {
+      "project": "晨星配音",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": true
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "10月超支的项目有哪些？",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "它的 CPH 呢？",
+        "title": "需要补充范围",
+        "first_line": "无法确定指的是哪个项目。请写明项目名，或选择全部项目。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "晨星配音",
+        "title": "2026-10 · 晨星配音",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测） · 限当前项目",
+        "clarify": false,
+        "refs": [
+          "202610-P03"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ZH2",
+    "task": "202609-P01 cph $2,000.00 / FTE·月",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "gap",
+      "plan": "r2",
+      "value": false,
+      "citation": true,
+      "clarified": true
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "cph",
+      "plan": "r2",
+      "value": true,
+      "citation": true,
+      "clarified": true
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "10月超支的项目有哪些？",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "它的 CPH 呢？",
+        "title": "需要补充范围",
+        "first_line": "无法确定指的是哪个项目。请写明项目名，或选择全部项目。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "海风字幕",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测） · 限当前项目",
+        "clarify": false,
+        "refs": [
+          "202610-P01"
+        ]
+      },
+      {
+        "question": "上月呢？",
+        "title": "2026-09 · 海风字幕",
+        "first_line": "当前范围没有符合条件的可比项目。",
+        "clarify": false,
+        "refs": [
+          "202609-P01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ZH3",
+    "task": "202610-P01 cph $2,400.00 / FTE·月",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": true,
+    "evidence": [
+      {
+        "question": "哪个项目超预算最多？",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "它的 CPH 呢？",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "BPO CPH $2,400.00 / FTE·月。BPO 人力成本 $36,000.00 ÷ BPO FTE 15 FTE。分子不含众测。",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202609-P01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ZH4",
+    "task": "202609-P01 machine $2,100.00",
+    "observed": {
+      "project": "",
+      "month": "2026-09",
+      "metric": "total",
+      "plan": "auto",
+      "value": false,
+      "citation": false,
+      "clarified": true
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "machine",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "10月海风字幕的机器费是多少？",
+        "title": "需要补充范围",
+        "first_line": "未识别完整的项目、范围或指标，暂不扩大查询范围。请使用看板里的完整名称和单个月份。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "上月呢？",
+        "title": "2026-09 · 全部项目",
+        "first_line": "总成本 $288,500.00。BPO 人力成本 $143,700.00、内部人力成本 $101,000.00、机器成本 $35,300.00、众测成本 $8,500.00。",
+        "clarify": false,
+        "refs": [
+          "202609-P01",
+          "202609-P02",
+          "202609-P03",
+          "202609-P04",
+          "202609-P05",
+          "202609-P06",
+          "202609-P07",
+          "202609-P08",
+          "202609-S01",
+          "202608-P01",
+          "202608-P02",
+          "202608-P03",
+          "202608-P04",
+          "202608-P05",
+          "202608-P06",
+          "202608-P07",
+          "202608-P08",
+          "202608-S01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ZH5",
+    "task": "202610-P01 machine $7,000.00",
+    "observed": {
+      "project": "",
+      "month": "2026-09",
+      "metric": "total",
+      "plan": "auto",
+      "value": false,
+      "citation": false,
+      "clarified": true
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "machine",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "10月海风字幕的机器费是多少？",
+        "title": "需要补充范围",
+        "first_line": "未识别完整的项目、范围或指标，暂不扩大查询范围。请使用看板里的完整名称和单个月份。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "上月呢？",
+        "title": "2026-09 · 全部项目",
+        "first_line": "总成本 $288,500.00。BPO 人力成本 $143,700.00、内部人力成本 $101,000.00、机器成本 $35,300.00、众测成本 $8,500.00。",
+        "clarify": false,
+        "refs": [
+          "202609-P01",
+          "202609-P02",
+          "202609-P03",
+          "202609-P04",
+          "202609-P05",
+          "202609-P06",
+          "202609-P07",
+          "202609-P08",
+          "202609-S01",
+          "202608-P01",
+          "202608-P02",
+          "202608-P03",
+          "202608-P04",
+          "202608-P05",
+          "202608-P06",
+          "202608-P07",
+          "202608-P08",
+          "202608-S01"
+        ]
+      },
+      {
+        "question": "下个月呢？",
+        "title": "需要补充范围",
+        "first_line": "请问一个月份、项目、指标或异常。也可以沿用上一轮继续问。",
+        "clarify": true,
+        "refs": []
+      }
+    ]
+  },
+  {
+    "id": "EN1",
+    "task": "202610-P03 cph $1,909.09 / FTE·月",
+    "observed": {
+      "project": "晨星配音",
+      "month": "2026-10",
+      "metric": "gap",
+      "plan": "auto",
+      "value": false,
+      "citation": true,
+      "clarified": true
+    },
+    "expected": {
+      "project": "晨星配音",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": true
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "Which projects were over budget in October?",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "What's its CPH?",
+        "title": "需要补充范围",
+        "first_line": "无法确定指的是哪个项目。请写明项目名，或选择全部项目。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "Morningstar Dubbing",
+        "title": "2026-10 · 晨星配音",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测） · 限当前项目",
+        "clarify": false,
+        "refs": [
+          "202610-P03"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "EN2",
+    "task": "202609-P01 cph $2,000.00 / FTE·月",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "gap",
+      "plan": "r2",
+      "value": false,
+      "citation": true,
+      "clarified": true
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "cph",
+      "plan": "r2",
+      "value": true,
+      "citation": true,
+      "clarified": true
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "Which projects were over budget in October?",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "What's its CPH?",
+        "title": "需要补充范围",
+        "first_line": "无法确定指的是哪个项目。请写明项目名，或选择全部项目。",
+        "clarify": true,
+        "refs": []
+      },
+      {
+        "question": "Seabreeze Subtitles",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测） · 限当前项目",
+        "clarify": false,
+        "refs": [
+          "202610-P01"
+        ]
+      },
+      {
+        "question": "Last month?",
+        "title": "2026-09 · 海风字幕",
+        "first_line": "当前范围没有符合条件的可比项目。",
+        "clarify": false,
+        "refs": [
+          "202609-P01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "EN3",
+    "task": "202610-P01 cph $2,400.00 / FTE·月",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "cph",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": true,
+    "evidence": [
+      {
+        "question": "Which project is most over budget?",
+        "title": "2026-10 · 全部项目",
+        "first_line": "成本偏差 · 超计划金额排名（R2 滚动预测）",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202610-P02",
+          "202610-P03",
+          "202610-P04",
+          "202610-P05",
+          "202610-P06",
+          "202610-P07",
+          "202610-P08",
+          "202610-S01"
+        ]
+      },
+      {
+        "question": "What's its CPH?",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "BPO CPH $2,400.00 / FTE·月。BPO 人力成本 $36,000.00 ÷ BPO FTE 15 FTE。分子不含众测。",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202609-P01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "EN4",
+    "task": "202609-P01 machine $2,100.00",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "machine",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "machine",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": true,
+    "evidence": [
+      {
+        "question": "What was the machine cost of Seabreeze Subtitles in October?",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "机器成本 $7,000.00。",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202609-P01"
+        ]
+      },
+      {
+        "question": "Last month?",
+        "title": "2026-09 · 海风字幕",
+        "first_line": "机器成本 $2,100.00。",
+        "clarify": false,
+        "refs": [
+          "202609-P01",
+          "202608-P01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "EN5",
+    "task": "202610-P01 machine $7,000.00",
+    "observed": {
+      "project": "海风字幕",
+      "month": "2026-09",
+      "metric": "machine",
+      "plan": "auto",
+      "value": false,
+      "citation": false,
+      "clarified": false
+    },
+    "expected": {
+      "project": "海风字幕",
+      "month": "2026-10",
+      "metric": "machine",
+      "plan": "auto",
+      "value": true,
+      "citation": true,
+      "clarified": false
+    },
+    "passed": false,
+    "evidence": [
+      {
+        "question": "What was the machine cost of Seabreeze Subtitles in October?",
+        "title": "2026-10 · 海风字幕",
+        "first_line": "机器成本 $7,000.00。",
+        "clarify": false,
+        "refs": [
+          "202610-P01",
+          "202609-P01"
+        ]
+      },
+      {
+        "question": "Last month?",
+        "title": "2026-09 · 海风字幕",
+        "first_line": "机器成本 $2,100.00。",
+        "clarify": false,
+        "refs": [
+          "202609-P01",
+          "202608-P01"
+        ]
+      },
+      {
+        "question": "Next month?",
+        "title": "需要补充范围",
+        "first_line": "请问一个月份、项目、指标或异常。也可以沿用上一轮继续问。",
+        "clarify": true,
+        "refs": []
+      }
+    ]
+  },
+  {
+    "id": "L1",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 30890000,
+      "gap": 830000,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "expected": {
+      "known": 30890000,
+      "gap": 830000,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "passed": true,
+    "evidence": [
+      "所选记录的机器费用、外包账单、当前计划、产出与 AHT 均无缺口。共享资源无需产出与 AHT。",
+      "成本偏差 $8,300.00。同月实际 $308,900.00，R2 滚动预测 $300,600.00。高于计划 $8,300.00。\n上月为 −$12,100.00，环比 +$20,400.00（上月基数非正，变化率不可算）。"
+    ]
+  },
+  {
+    "id": "L2",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 24390000,
+      "gap": -670000,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "expected": {
+      "known": 24390000,
+      "gap": null,
+      "zero_alert": false,
+      "missing_project": true,
+      "bridge": false
+    },
+    "passed": false,
+    "evidence": [
+      "所选记录的机器费用、外包账单、当前计划、产出与 AHT 均无缺口。共享资源无需产出与 AHT。",
+      "成本偏差 −$6,700.00。同月实际 $243,900.00，R2 滚动预测 $250,600.00。低于计划 $6,700.00。\n相邻月份的项目集合不同，暂不比较汇总值。"
+    ]
+  },
+  {
+    "id": "L3",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 6500000,
+      "gap": 6500000,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "expected": {
+      "known": 6500000,
+      "gap": 6500000,
+      "zero_alert": true,
+      "missing_project": false,
+      "bridge": true
+    },
+    "passed": false,
+    "evidence": [
+      "所选记录的机器费用、外包账单、当前计划、产出与 AHT 均无缺口。共享资源无需产出与 AHT。",
+      "成本偏差 $65,000.00。同月实际 $65,000.00，R2 滚动预测 $0.00。高于计划 $65,000.00。\n上月没有同口径可比值。"
+    ]
+  },
+  {
+    "id": "L4",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 0,
+      "gap": 0,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "expected": {
+      "known": 0,
+      "gap": 0,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": true
+    },
+    "passed": true,
+    "evidence": [
+      "所选记录的机器费用、外包账单、当前计划、产出与 AHT 均无缺口。共享资源无需产出与 AHT。",
+      "成本偏差 $0.00。同月实际 $0.00，R2 滚动预测 $0.00。正好符合计划。\n上月没有同口径可比值。"
+    ]
+  },
+  {
+    "id": "L5",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 5800000,
+      "gap": null,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": false
+    },
+    "expected": {
+      "known": 5800000,
+      "gap": null,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": false
+    },
+    "passed": true,
+    "evidence": [
+      "发现 1 个项目有缺口，未知值未计为零。\n海风字幕缺少机器费用",
+      "机器费用缺 1 笔，已知各项小计 $58,000.00，仅代表已记录部分。不能用零补齐。"
+    ]
+  },
+  {
+    "id": "L6",
+    "task": "Ledger checks in cents",
+    "observed": {
+      "known": 6500000,
+      "gap": null,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": false
+    },
+    "expected": {
+      "known": 6500000,
+      "gap": null,
+      "zero_alert": false,
+      "missing_project": false,
+      "bridge": false
+    },
+    "passed": true,
+    "evidence": [
+      "发现 1 个项目有缺口，未知值未计为零。\n海风字幕缺少R2 滚动预测",
+      "同月所选计划存在缺口，不能按零计算，也不混入其他版本。"
+    ]
+  }
+]

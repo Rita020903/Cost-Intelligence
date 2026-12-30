@@ -341,3 +341,28 @@ def template():
         for row in seeds()
         if row["project"] in ("海风字幕", "晨星配音") and row["month"] in ("2026-09", "2026-10")
     )
+
+
+def parse_roster(text, rows):
+    """Per-month expected names. Omitted months retain the continuity check."""
+    if not isinstance(text, str) or not 0 < len(text) <= 300000:
+        raise ValueError("应报名单不是有效的 CSV。")
+    reader = csv.reader(io.StringIO(text.removeprefix("\ufeff"), newline=""), strict=True)
+    expected = {}
+    try:
+        if next(reader, None) != ["month", "project"]:
+            raise ValueError("应报名单表头须为 month,project。")
+        for n, fields in enumerate(reader, 1):
+            if len(fields) != 2 or n > MAX_ROWS:
+                raise ValueError("应报名单须为两列，最多 2000 行。")
+            month, name = fields[0].strip(), _text(fields[1], "project", 48)
+            if not re.fullmatch(r"[1-9][0-9]{3}-(?:0[1-9]|1[0-2])", month):
+                raise ValueError("month 须为有效年月 YYYY-MM。")
+            if name in expected.setdefault(month, set()):
+                raise ValueError("应报名单含重复的项目月份。")
+            expected[month].add(name)
+    except csv.Error as exc:
+        raise ValueError("应报名单不是有效的 CSV。") from exc
+    if not expected or any(r["month"] in expected and r["project"] not in expected[r["month"]] for r in rows):
+        raise ValueError("应报名单须包含所列月份全部已到项目及共享资源。")
+    return {k: sorted(v) for k, v in expected.items()}

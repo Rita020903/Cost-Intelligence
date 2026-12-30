@@ -7,6 +7,12 @@ DIMS = ("project", "line", "owner", "vendor", "language")
 PLANS = {"auto": "自动选版", "base": "年初预算", "r1": "滚动预测 R1", "r2": "滚动预测 R2"}
 COSTS = {"bpo": "外包人力", "inside": "内部人力", "crowd": "众测", "machine": "机器"}
 RULES = {
+    "UNPLANNED": (
+        "total",
+        "零预算有支出",
+        "同月计划为零，已登记成本大于零",
+        "核对立项审批及预算版本。基准为零，仅显示金额。",
+    ),
     "SPEND": (
         "total",
         "项目超支",
@@ -168,20 +174,26 @@ def stats(items, month, plan):
 
 
 def triggers(current, prior, row):
-    if row["project"] == "共享资源":
-        return []
     results = []
     for code, (metric, title, label, hint) in RULES.items():
-        compare = code in ("SPEND", "LABOR")
+        if row["project"] == "共享资源" and code != "UNPLANNED":
+            continue
+        compare = code in ("SPEND", "LABOR", "UNPLANNED")
         value = current[metric]
         ref = (
-            current["budget" if code == "SPEND" else "budget_inside"] if compare else prior[metric]
+            current["budget_inside" if code == "LABOR" else "budget"] if compare else prior[metric]
         )
-        delta = diff(value, ref)
-        if value is None or not ref:
+        if code == "UNPLANNED":
+            # All components are nonnegative. A known subtotal already proves spend.
+            value = current["known"]
+            if ref != 0 or not value:
+                continue
+        elif value is None or not ref:
             continue
+        delta = diff(value, ref)
         pct = rate(value, ref)
         if not {
+            "UNPLANNED": True,
             "SPEND": delta * 100 >= 10 * ref,
             "LABOR": abs(delta) * 100 >= 15 * ref,
             "CPH": abs(delta) * 100 >= 12 * ref,
@@ -231,7 +243,33 @@ def bridge(projects):
     )
 
 
-def report(rows, q):
+def month_stats(rows, q, roster=None):
+    """Apply a declared monthly roster or flag possible departures from last month."""
+    received = select(rows, q)
+    month = q["month"]
+    out = stats(received, month, resolve(rows, month, q["plan"]))
+    names = {r["project"] for r in received}
+    if roster is not None and month in roster:
+        catalog = {r["project"]: r for r in rows}
+        # An entirely unseen name has no dimensions. Hold the unfiltered rollup.
+        expected = {n for n in roster[month] if same_scope(catalog.get(n, dict.fromkeys(DIMS)), q)}
+        basis = "roster"
+    else:
+        prior = select(rows, {**q, "month": previous(month)})
+        expected = names | {r["project"] for r in prior} if received or any(
+            r["month"] == month for r in rows) else names
+        basis = "previous" if prior and expected else "unknown"
+    missing = sorted(expected - names)
+    out.update(missing_rows=missing, coverage_basis=basis, expected_rows=len(expected))
+    if missing:
+        # Retain known subtotal, never publish an incomplete total or variance.
+        for metric in ("total", "budget", "base", "budget_inside", "gap", "remaining",
+                       "execution", "inside_gap", "other_gap", "cpc", "cph"):
+            out[metric] = None
+    return out
+
+
+def report(rows, q, roster=None):
     q = normalize(rows, q)
     current = select(rows, q)
     month = q["month"]
@@ -249,24 +287,27 @@ def report(rows, q):
         signals = triggers(a, b, r)
         alerts.extend(signals)
         snapshots.append(dict(**a, name=name, prior=b, row=r, signals=[v["key"] for v in signals]))
+    now = month_stats(rows, q, roster)
+    old = month_stats(rows, {**q, "month": p}, roster)
+    comparable = bool(current) and set(by_project) == {r["project"] for r in current}
     return dict(
         q=q,
-        current=stats(current, month, plan),
-        prior=stats(before, p, oldplan),
-        comparable=bool(current) and set(by_project) == {r["project"] for r in current},
-        bridge=bridge(snapshots),
+        current=now,
+        prior=old,
+        comparable=comparable and not (now["missing_rows"] or old["missing_rows"]),
+        bridge=None if now["missing_rows"] else bridge(snapshots),
         projects=sorted(snapshots, key=lambda v: -v["known"]),
         alerts=alerts,
     )
 
 
-def month_grid(rows, q):
+def month_grid(rows, q, roster=None):
     """Return all twelve natural months; omitted periods remain gaps."""
     year = q["month"][:4]
     grid = []
     for i in range(1, 13):
         m = f"{year}-{i:02d}"
-        tile = stats(select(rows, {**q, "month": m}), m, resolve(rows, m, q["plan"]))
+        tile = month_stats(rows, {**q, "month": m}, roster)
         grid.append(tile)
     return grid
 

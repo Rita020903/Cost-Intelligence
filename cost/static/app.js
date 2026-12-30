@@ -143,6 +143,12 @@ function draw() {
           "月份",
         )}${pick("plan", { ...D.plans, auto: "自动 · " + planName(c.plan) }, q.plan, "对比版本")}${filter("project")}${btn("filters", icon("filter") + (expanded ? "收起筛选" : "更多筛选") + (n ? " (" + n + ")" : ""))}${btn("reset", "重置", "", "link")}<small>${snapshotName(D)} · V${D.version}</small></div>${expanded ? `<div class="filters">${more.map(filter).join("")}</div>` : ""}`;
   let warnings = [
+    c.missing_rows.length && [
+      c.coverage_basis === "roster" ? "应报名单缺整行" : "上月存在、本月缺整行",
+      c.missing_rows.slice(0, 8).map(ledgerText).join(" · ") + (c.missing_rows.length > 8 ? "…" : ""),
+      c.count + "/" + c.expected_rows,
+      "请核实项目退出或漏报，暂不计算全范围偏差",
+    ].join(" · "),
     c.missing && `${c.missing} 笔机器费用未到，暂不计算完整总额与偏差`,
     c.missing_plan && `${c.missing_plan} 项缺${planName(c.plan)}，不跨版本补齐`,
     c.missing_billed && `${c.missing_billed} 项待结算`,
@@ -163,7 +169,7 @@ function cards() {
   const mom = comparable ? div(diff(c.total, p.total), p.total) : null;
   return strip(
     info(
-      c.missing ? "已知成本小计" : "当月总成本",
+      c.missing || c.missing_rows.length ? "已知成本小计" : "当月总成本",
       usd(c.known),
       mom == null ? "环比不可用" : "较上月　" + pct(mom, true),
       "hero",
@@ -181,10 +187,10 @@ function chart() {
   const axis = (x) =>
     x >= 1e8 ? num(x / 1e8, 1) + "M" : x >= 1e5 ? num(x / 1e5, 1) + "k" : num(x / 100);
   const desc = (m) =>
-    `${monthName(m.month)} · ${m.missing ? "已知" : "实际"} ${usd(m.known)} · ${planName(m.plan)} ${usd(m.budget)} · 偏差 ${usd(m.gap)}`;
+    `${monthName(m.month)} · ${m.missing || m.missing_rows.length ? "已知" : "实际"} ${usd(m.known)} · ${planName(m.plan)} ${usd(m.budget)} · 偏差 ${usd(m.gap)}`;
   return section(
     "成本与计划走势",
-    `<div class="plot"><div class="lines">${[1, 0.75, 0.5, 0.25, 0].map((v) => `<div style="bottom:${100 * v}%"><span>${axis(v * ceiling)}</span></div>`).join("")}</div><div class="bars">${D.grid.map((m, i) => `<button class="bar ${m.month === D.q.month ? "chosen" : ""}" data-act="month" data-id="${m.month}" data-hint="${desc(m)}" aria-label="${desc(m)}" ${m.count ? "" : "disabled"}><span style="height:${percent(m.known)}%" class="${m.missing ? "partial" : ""}"></span>${m.budget != null ? `<b style="bottom:${percent(m.budget)}%"></b>` : ""}<em>${i + 1}</em></button>`).join("")}</div></div><div id="readout">${desc(D.current)}</div>`,
+    `<div class="plot"><div class="lines">${[1, 0.75, 0.5, 0.25, 0].map((v) => `<div style="bottom:${100 * v}%"><span>${axis(v * ceiling)}</span></div>`).join("")}</div><div class="bars">${D.grid.map((m, i) => `<button class="bar ${m.month === D.q.month ? "chosen" : ""}" data-act="month" data-id="${m.month}" data-hint="${desc(m)}" aria-label="${desc(m)}" ${m.count ? "" : "disabled"}><span style="height:${percent(m.known)}%" class="${m.missing || m.missing_rows.length ? "partial" : ""}"></span>${m.budget != null ? `<b style="bottom:${percent(m.budget)}%"></b>` : ""}<em>${i + 1}</em></button>`).join("")}</div></div><div id="readout">${desc(D.current)}</div>`,
     `<div class="legend"><i></i>实际<i></i>已知小计<i></i>计划</div>`,
     `${D.q.month.slice(0, 4)} 年 · 点击柱形切换月份`,
   );
@@ -210,7 +216,7 @@ function mix() {
       )
       .join(
         "",
-      )}</svg><span>${c.missing ? "已知小计" : "当月合计"}<strong>${usd(c.known)}</strong></span></div><div class="slices">${parts.map((x) => `<div><i style="background:${x.color}"></i>${specs[x.k]}${c[x.k] == null ? "*" : ""}<b>${usd(x.v)}</b><small>${pct(div(x.v, c.known))}</small></div>`).join("")}</div></div><p class="foot">BPO 总账 ${usd(c.external)} · 含众测${c.missing ? "　* 机器仅计已知金额" : ""}</p>`,
+      )}</svg><span>${c.missing || c.missing_rows.length ? "已知小计" : "当月合计"}<strong>${usd(c.known)}</strong></span></div><div class="slices">${parts.map((x) => `<div><i style="background:${x.color}"></i>${specs[x.k]}${c[x.k] == null ? "*" : ""}<b>${usd(x.v)}</b><small>${pct(div(x.v, c.known))}</small></div>`).join("")}</div></div><p class="foot">BPO 总账 ${usd(c.external)} · 含众测${c.missing ? "　* 机器仅计已知金额" : ""}</p>`,
     go("billing", "核账"),
     "分项独立计算，含当前范围内的共享费用",
   );
@@ -251,7 +257,7 @@ function signals(items, compact = false) {
     ? items
         .map(
           (a) =>
-            `<button class="signal" data-id="${h(a.key)}" data-act="review"><span class="signalIcon">${icon(["HC", "CPH"].includes(a.code) ? "people" : "budget")}</span><span><strong>${ledgerText(a.project)} · ${a.title}</strong><small>${a.basis}${!compact ? " · " + a.label : ""}</small></span><b>${delta(a.delta, a.unit === "hc" ? (v) => num(v) + " 人" : usd)}<small>${pct(a.rate, true)}</small></b>${status(a.status)}${icon("arrow")}</button>`,
+            `<button class="signal" data-id="${h(a.key)}" data-act="review"><span class="signalIcon">${icon(["HC", "CPH"].includes(a.code) ? "people" : "budget")}</span><span><strong>${ledgerText(a.project)} · ${a.title}</strong><small>${a.basis}${!compact ? " · " + a.label : ""}</small></span><b>${delta(a.delta, a.unit === "hc" ? (v) => num(v) + " 人" : usd)}<small>${a.code === "UNPLANNED" ? "零基准" : pct(a.rate, true)}</small></b>${status(a.status)}${icon("arrow")}</button>`,
         )
         .join("")
     : empty("当前条件下没有命中的信号。");
@@ -262,7 +268,7 @@ function varianceDesk() {
   const mom = comparable ? div(diff(c.total, prior.total), prior.total) : null;
   const total = (name, amount, sub) => `<div><span>${name}</span><strong>${amount}</strong><small>${sub}</small></div>`;
   const totals = `<div class="ledger-totals">
-    ${total(c.missing ? "已知成本小计" : "当月总成本", usd(c.known), mom == null ? "环比不可用" : "较上月　" + pct(mom, true))}
+    ${total(c.missing || c.missing_rows.length ? "已知成本小计" : "当月总成本", usd(c.known), mom == null ? "环比不可用" : "较上月　" + pct(mom, true))}
     ${total(planName(c.plan), usd(c.budget), "年初预算　" + usd(c.base))}
     ${total("较计划偏差", delta(c.gap), "偏差率　" + pct(div(c.gap, c.budget), true))}
     ${total("年初预算执行率", pct(c.execution), "当月实际 ÷ 当月年初预算")}
@@ -290,6 +296,14 @@ function varianceDesk() {
     }).join("")}</div>`;
   };
   const question = m && projects.length > 1 && m.leader > 0 ? "哪个项目超预算最多？" : "成本偏差是多少？";
+  const o = D.omission, zero = D.zero_probe;
+  const stress = o?.held ? `<details class="row-check">
+    <summary>如果漏掉一行，偏差会怎样？</summary>
+    <p><b>${ledgerText(o.name)}</b> · ${btn("evidence", h(o.row), o.row, "link")} · 仅在副本中移除</p>
+    <p>完整偏差 ${delta(m.net)}　→　表面偏差 ${delta(o.apparent)}</p>
+    <p>已到 ${o.received}/${o.expected} 行，已知小计 ${usd(o.known)}。请核实项目退出或漏报，暂不计算全范围偏差。</p>
+    ${zero ? `<p><b>另一种情况</b> · 保留该行，把项目计划改为零。<br>${zero.title} · ${usd(zero.value)} · 只提示金额，不计算偏差率。</p>` : ""}
+  </details>` : "";
   return `<article class="reconcile">${totals}
     <div class="investigate">
       <div class="waterfall"><div><h2>偏差拆解</h2>${go("budget","预算明细")}</div>${breakdown()}</div>
@@ -298,7 +312,7 @@ function varianceDesk() {
         <form id="startQuery"><input name="question" placeholder="从本月账目提问…" aria-label="成本问题" required maxlength="1000" autocomplete="off"><button class="primary" aria-label="发送问题">${icon("send")}</button></form>
         <small>沿用当前筛选，可追问原因、查看底表。</small>
       </div>
-    </div></article>`;
+    </div>${stress}</article>`;
 }
 
 function home() {
@@ -361,7 +375,7 @@ function budget() {
           pct(m.execution),
           !m.count
             ? "无记录"
-            : m.missing || m.missing_plan
+            : m.missing || m.missing_plan || m.missing_rows.length
               ? tag("缺数据", "gold")
               : m.gap > 0
                 ? tag("超计划", "gold")
@@ -550,12 +564,12 @@ function data() {
           s.active ? tag("当前使用", "green") : btn("activate", "切换到此版", s.version),
         ]),
       ),
-      download("source", "导出完整账本"),
+      `<div class="row">${download("source", "导出完整账本")}${D.roster_months.length ? download("roster", "导出应报名单") : ""}</div>`,
       "切换后重新计算全部页面。复核记录按版本分开保留，每次切换都会开启新对话。",
     ) +
     section(
       "导入完整 CSV",
-      `<form id="importForm"><div class="row"><input name="name" aria-label="快照名称" placeholder="快照名称" maxlength="80" required><input aria-label="选择 CSV" name="file" type="file" accept=".csv,text/csv" required></div><p>使用 UTF-8，表头顺序与模板一致，最多 2,000 行。每个项目每月一行，金额单位为美元，缺失留空。请只使用授权且去标识的数据。</p><button class="primary">导入并启用</button></form>`,
+      `<form id="importForm"><div class="row"><input name="name" aria-label="快照名称" placeholder="快照名称" maxlength="80" required><input aria-label="选择 CSV" name="file" type="file" accept=".csv,text/csv" required></div><p>使用 UTF-8，表头顺序与模板一致，最多 2,000 行。每个项目每月一行，金额单位为美元，缺失留空。请只使用授权且去标识的数据。</p><details class="roster"><summary>附加月度应报名单（可选）</summary><p>表头用 month,project。逐行列出该月全部应到项目及共享资源。未列月份仅检查上月有、本月缺失的项目。</p><input aria-label="应报名单" name="roster" type="file" accept=".csv,text/csv"></details><button class="primary">导入并启用</button></form>`,
       download("template", "下载模板"),
       "每份文件是完整账本。导入成功后切换到新版本，原版本可随时恢复。模板含两个月、两个项目。",
     )

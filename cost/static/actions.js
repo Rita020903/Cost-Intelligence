@@ -303,7 +303,7 @@ async function click(button) {
   if (act === "chat") await showChat();
   if (act === "ask") await showChat(true, D.q, id);
   if (act === "newChat") await showChat(true);
-  if (act === "suggest") await ask(Lang.t(id));
+  if (act === "suggest") await ask(chatState.turns.at(-1)?.reply.context.pending_project && !D.demo ? id : Lang.t(id));
   if (act === "evidence") await evidence(id);
   if (act === "fromChat") {
     const context = chatState.turns[Number(id)].reply.context;
@@ -396,7 +396,12 @@ async function submit(form) {
   if (form.id === "importForm") {
     if (payload.file.size > 4 * 1024 * 1024) throw new Error("CSV 超过 4 MiB，请分成完整的小账本。");
     const csv = new TextDecoder("utf-8", { fatal: true }).decode(await payload.file.arrayBuffer());
-    const r = await api("import", { name: payload.name, csv });
+    const request = { name: payload.name, csv };
+    if (payload.roster?.name) {
+      if (payload.roster.size > 1024 * 1024) throw new Error("应报名单不是有效的 CSV。");
+      request.roster = new TextDecoder("utf-8", { fatal: true }).decode(await payload.roster.arrayBuffer());
+    }
+    const r = await api("import", request);
     if (!r.duplicate) await load();
     say(
       r.duplicate

@@ -194,6 +194,6 @@ class RuleTests(TestCase):
 
     def test_zero_reference_and_missing_prior(self):
         self.old.update(hc=0, bpo=0)
-        self.assertEqual(self.codes(r2=0, r2_inside=0), set())
+        self.assertEqual(self.codes(r2=0, r2_inside=0), {"UNPLANNED"})
         self.old.update(month="2026-08")
         self.assertEqual(self.codes(hc=30, bpo=11900), set())
